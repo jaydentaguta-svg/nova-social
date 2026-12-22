@@ -1,0 +1,6 @@
+{
+  "appId": "com.novasocial.app",
+  "appName": "NOVA SOCIAL",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
