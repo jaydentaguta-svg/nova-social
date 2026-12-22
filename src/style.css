@@ -176,3 +176,10 @@ button{transition:color .2s,background .2s,border-color .2s,transform .2s}
  .reel-card{height:calc(100dvh - 240px);min-height:370px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+.top-icons{align-items:center}.top-avatar{width:29px;height:29px;font-size:10px;border:1px solid #ffffff55}
+.mobile-top .top-icons button{display:grid;place-items:center}
+.mobile-top .top-icons button:last-child{padding:0}
+.mobile-nav button{min-height:38px}
+@media(max-width:650px){.mobile-nav button svg{width:21px;height:21px}.top-icons{gap:14px}.top-icons button{padding:3px}}
