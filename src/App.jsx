@@ -6,7 +6,7 @@ import {
   Heart, MessageCircle, Home, Compass, UserRound, LogOut, Send, Sparkles,
   ImagePlus, LoaderCircle, Bell, Search, Plus, Camera as CameraIcon, Images,
   MessageSquare, Bookmark, MoreHorizontal, ArrowLeft, Smile, X, Grid3X3,
-  UserPlus, Check, Settings, WandSparkles, Film, Play, GraduationCap, Video
+  UserPlus, Check, Settings, WandSparkles, Film, Play, GraduationCap, Video, Bot, Radio, ShieldCheck
 } from 'lucide-react';
 
 const STICKERS = ['❤️','😂','🔥','😍','🥹','👏','✨','🙌','💯','🌻','🫶','🎉'];
@@ -21,7 +21,8 @@ export default function App(){
   const [media,setMedia]=useState(null),[chatUser,setChatUser]=useState(null),[chatMessages,setChatMessages]=useState([]),[chatText,setChatText]=useState(''),[chatMedia,setChatMedia]=useState(null),[userSearch,setUserSearch]=useState(''),[userResults,setUserResults]=useState([]),[inbox,setInbox]=useState([]);
   const [commentsPost,setCommentsPost]=useState(null),[comments,setComments]=useState([]),[commentDraft,setCommentDraft]=useState(''),[showStickers,setShowStickers]=useState(false);
   const [reels,setReels]=useState([]),[reelFilter,setReelFilter]=useState('for_you'),[reelVideo,setReelVideo]=useState(null),[reelCaption,setReelCaption]=useState(''),[showReelComposer,setShowReelComposer]=useState(false),[reelType,setReelType]=useState('for_you');
-  const fileInput=useRef(null),chatFileInput=useRef(null),reelFileInput=useRef(null);
+  const [assistantMessages,setAssistantMessages]=useState([{role:'assistant',content:'Hey! I’m NOVA AI, your assistant inside NOVA. Ask me anything, get ideas, learn something new or plan your next move.'}]),[assistantDraft,setAssistantDraft]=useState(''),[assistantBusy,setAssistantBusy]=useState(false);
+  const fileInput=useRef(null),chatFileInput=useRef(null),reelFileInput=useRef(null),assistantEndRef=useRef(null);
 
   useEffect(()=>{
     supabase.auth.getSession().then(({data})=>setSession(data.session));
@@ -31,6 +32,7 @@ export default function App(){
   useEffect(()=>{if(session){loadProfile();loadPosts();loadPeople();loadInbox()}else{setProfile(null);setPosts([]);setPeople([])}},[session]);
   useEffect(()=>{if(tab==='messages' && !chatUser)loadInbox()},[tab]);
   useEffect(()=>{if(tab==='reels')loadReels()},[tab]);
+  useEffect(()=>{assistantEndRef.current?.scrollIntoView({behavior:'smooth',block:'end'})},[assistantMessages,tab]);
   useEffect(()=>{if(chatUser)loadConversation(chatUser.id)},[chatUser]);
   useEffect(()=>{
     if(!chatUser||!session)return;
@@ -48,6 +50,17 @@ export default function App(){
     const {data,error}=await supabase.from('posts').select('*, profiles(id,username,full_name,avatar_url,is_verified), likes(id,user_id)').order('created_at',{ascending:false}).limit(80);
     if(error)setNotice(error.message);else setPosts(data||[]);
     setBusy(false);
+  }
+  async function askNOVA(e){
+    e.preventDefault();const prompt=assistantDraft.trim();if(!prompt||assistantBusy)return;
+    const next=[...assistantMessages,{role:'user',content:prompt}];setAssistantMessages(next);setAssistantDraft('');setAssistantBusy(true);
+    try{
+      const {data,error}=await supabase.functions.invoke('nova-assistant',{body:{messages:next.slice(-12).map(m=>({role:m.role,content:m.content}))}});
+      if(error)throw error;
+      if(data?.error)throw new Error(data.error);
+      setAssistantMessages(v=>[...v,{role:'assistant',content:data?.reply||'I could not form a reply just now. Please try again.'}]);
+    }catch(err){setAssistantMessages(v=>[...v,{role:'assistant',content:'NOVA AI is not connected yet. '+errorText(err)}])}
+    setAssistantBusy(false);
   }
   async function loadReels(){
     const {data,error}=await supabase.from('reels').select('*, profiles(id,username,full_name,avatar_url)').order('created_at',{ascending:false}).limit(80);
@@ -209,13 +222,17 @@ export default function App(){
 
   return <div className="nova-app">
     <header className="mobile-top"><button className="wordmark" onClick={()=>setTab('home')}>NOVA<span>.</span></button><div className="top-icons"><button onClick={()=>setTab('explore')}><Search/></button><button onClick={()=>{setTab('messages');setChatUser(null)}}><MessageCircle/></button></div></header>
-    <aside className="sidebar"><button className="wordmark" onClick={()=>setTab('home')}>NOVA<span>.</span></button><nav>{[['home',Home,'Home'],['reels',Film,'Reels'],['explore',Compass,'Explore'],['create',Plus,'Create'],['messages',MessageCircle,'Messages'],['notifications',Bell,'Activity'],['profile',UserRound,'Profile']].map(([key,Icon,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);if(key==='create')setMedia(null)}}><Icon size={21}/>{label}</button>)}</nav><button className="primary compose-side" onClick={()=>setTab('create')}>＋ Create post</button><div className="side-user">{avatar(profile)}<div><b>{profile?.full_name||profile?.username||'NOVA member'}</b><small>@{profile?.username||'member'}</small></div><button className="plain-icon" title="Sign out" onClick={()=>supabase.auth.signOut()}><LogOut size={17}/></button></div></aside>
+    <aside className="sidebar"><button className="wordmark" onClick={()=>setTab('home')}>NOVA<span>.</span></button><nav>{[['home',Home,'Home'],['reels',Film,'Reels'],['live',Radio,'Live'],['explore',Compass,'Explore'],['create',Plus,'Create'],['messages',MessageCircle,'Messages'],['assistant',Bot,'NOVA AI'],['notifications',Bell,'Activity'],['profile',UserRound,'Profile']].map(([key,Icon,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);if(key==='create')setMedia(null)}}><Icon size={21}/>{label}</button>)}</nav><button className="primary compose-side" onClick={()=>setTab('create')}>＋ Create post</button><div className="side-user">{avatar(profile)}<div><b>{profile?.full_name||profile?.username||'NOVA member'}</b><small>@{profile?.username||'member'}</small></div><button className="plain-icon" title="Sign out" onClick={()=>supabase.auth.signOut()}><LogOut size={17}/></button></div></aside>
     <main className="main-content">
-      <div className="page-top"><div><div className="eyebrow">YOUR SOCIAL UNIVERSE</div><h1>{tab==='home'?'Home':tab==='reels'?'NOVA Reels':tab==='explore'?'Discover':tab==='create'?'Create a moment':tab==='messages'?'Messages':tab==='profile'?'Your profile':'Activity'}</h1></div>{tab!=='messages'&&<button className="top-profile" onClick={()=>setTab('profile')}>{avatar(profile)}</button>}</div>
+      <div className="page-top"><div><div className="eyebrow">YOUR SOCIAL UNIVERSE</div><h1>{tab==='home'?'Home':tab==='reels'?'NOVA Reels':tab==='explore'?'Discover':tab==='create'?'Create a moment':tab==='messages'?'Messages':tab==='assistant'?'NOVA AI':tab==='live'?'NOVA Live':tab==='profile'?'Your profile':'Activity'}</h1></div>{tab!=='messages'&&<button className="top-profile" onClick={()=>setTab('profile')}>{avatar(profile)}</button>}</div>
 
       {tab==='home'&&<><section className="stories"><button className="story add-story" onClick={()=>setTab('create')}><span className="story-ring add-ring"><Plus/></span><small>Your story</small></button>{people.slice(0,12).map(p=><button className="story" key={p.id} onClick={()=>{setUserSearch(p.username);setTab('explore')}}><span className="story-ring">{avatar(p)}</span><small>{p.username||'nova_user'}</small></button>)}</section><div className="feed-toolbar"><span>For you</span><button onClick={loadPosts}>Latest <span>⌄</span></button></div>{busy&&!posts.length?<div className="loading"><LoaderCircle className="spin"/> Loading your feed…</div>:visiblePosts.map(postCard)}{!visiblePosts.length&&!busy&&<div className="empty"><Sparkles/><h3>Your story starts here</h3><p>Share the first photo or moment with the NOVA community.</p><button className="primary" onClick={()=>setTab('create')}>Create your first post</button></div>}</>}
 
       {tab==='reels'&&<section className="reels-page"><div className="reels-topline"><div><span className="eyebrow">SHORT VIDEOS · REAL PEOPLE</span><h2>Explore the moment.</h2></div><button className="primary reel-create-btn" onClick={()=>setShowReelComposer(!showReelComposer)}><Video size={17}/> Create Reel</button></div><div className="reel-tabs"><button className={reelFilter==='for_you'?'active':''} onClick={()=>setReelFilter('for_you')}><Play size={15}/> For You</button><button className={reelFilter==='educational'?'active':''} onClick={()=>setReelFilter('educational')}><GraduationCap size={16}/> Educational</button></div>{showReelComposer&&<form className="reel-composer" onSubmit={publishReel}><div className="reel-composer-head"><b>Publish a Reel</b><small>Share a short video with NOVA</small></div><button type="button" className="reel-file-pick" onClick={()=>reelFileInput.current?.click()}>{reelVideo?<><Video/> {reelVideo.name}</>:<><Film/> Choose a video from your phone</>}</button>{reelVideo&&<video className="reel-preview" src={reelVideo.preview} controls playsInline/>}<textarea value={reelCaption} onChange={e=>setReelCaption(e.target.value)} placeholder="Add a caption…" rows="2"/><div className="reel-type-picker"><button type="button" className={reelType==='for_you'?'active':''} onClick={()=>setReelType('for_you')}>For You</button><button type="button" className={reelType==='educational'?'active':''} onClick={()=>setReelType('educational')}>Educational</button></div><button className="primary" disabled={busy||!reelVideo}>{busy?<LoaderCircle className="spin"/>:'Publish Reel'} <Send size={16}/></button></form>}<div className="reel-feed">{visibleReels.map(r=><article className="reel-card" key={r.id}><video src={r.video_url} controls playsInline loop preload="metadata"/><div className="reel-caption"><span className="reel-category">{r.reel_type==='educational'?'✦ EDUCATIONAL':'✦ FOR YOU'}</span><b>@{r.profiles?.username||'nova_member'}</b><p>{r.caption}</p></div></article>)}</div>{!visibleReels.length&&<div className="empty reel-empty"><Film/><h3>No Reels here yet</h3><p>Be the first to share a short video in this channel.</p><button className="primary" onClick={()=>setShowReelComposer(true)}>Create the first Reel</button></div>}</section>}
+
+      {tab==='assistant'&&<section className="assistant-page"><div className="assistant-hero"><div className="assistant-orb"><Bot size={30}/></div><span className="eyebrow">YOUR NOVA COMPANION</span><h2>Meet NOVA AI.</h2><p>Think clearly. Learn faster. Create boldly.</p><small>AI assistant · Powered by OpenAI when connected</small></div><div className="assistant-chat">{assistantMessages.map((m,i)=><div key={i} className={'assistant-line '+m.role}><div className="assistant-avatar">{m.role==='assistant'?<Sparkles size={15}/>:initials(profile?.full_name||profile?.username)}</div><div className="assistant-bubble">{m.content}</div></div>)}{assistantBusy&&<div className="assistant-line assistant"><div className="assistant-avatar"><Sparkles size={15}/></div><div className="assistant-bubble typing-dots"><i/><i/><i/></div></div>}<div ref={assistantEndRef}/></div><form className="assistant-compose" onSubmit={askNOVA}><input value={assistantDraft} onChange={e=>setAssistantDraft(e.target.value)} placeholder="Ask NOVA anything…"/><button className="primary" disabled={assistantBusy||!assistantDraft.trim()}><Send size={17}/></button></form><p className="assistant-disclaimer">AI can make mistakes. Check important information.</p></section>}
+
+      {tab==='live'&&<section className="live-page"><div className="live-hero"><div className="live-icon"><Radio size={30}/></div><span className="eyebrow">REAL PEOPLE · REAL TIME</span><h2>Go live on NOVA.</h2><p>Host a conversation, teach a skill or connect with your community in real time.</p><div className="live-status"><span/> LIVE BROADCASTING SETUP</div></div><div className="live-info-grid"><article><Radio/><b>Live rooms</b><p>Host interactive broadcasts and invite your community.</p></article><article><ShieldCheck/><b>Safer community</b><p>Age-aware controls, reporting and moderation for shared content.</p></article></div><div className="live-setup-note"><b>Broadcasting is not switched on yet.</b><p>Live video needs a streaming provider and secure stream credentials. I’ve prepared the NOVA Live entry point; the actual camera-to-viewer broadcast must be connected before it can safely go public.</p></div></section>}
 
       {tab==='create'&&<section className="create-panel"><div className="create-title"><div>{avatar(profile)}</div><div><b>{profile?.full_name||'Your moment'}</b><small>Share with everyone</small></div></div><form onSubmit={publish}><textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a caption… what's happening?" rows="4"/>{media&&<div className="media-preview"><img src={media.preview} alt="Selected upload"/><button type="button" onClick={()=>setMedia(null)}><X/></button></div>}<div className="media-tools"><button type="button" onClick={()=>chooseMedia('gallery')}><Images/> Gallery</button><button type="button" onClick={()=>chooseMedia('camera')}><CameraIcon/> Camera</button><span>Up to 10 MB · JPG, PNG, WEBP</span></div><button className="primary publish-button" disabled={busy||(!draft.trim()&&!media)}>{busy?<LoaderCircle className="spin"/>:'Share post'} <Send size={17}/></button></form></section>}
 
@@ -228,7 +245,7 @@ export default function App(){
       {tab==='notifications'&&<div className="empty"><Bell/><h3>You're all caught up</h3><p>New activity will appear here.</p></div>}
       <footer className="creator-footer"><span>© 2026 NOVA SOCIAL</span><span>Created with vision by <b>Jayden Taguta</b></span><small>Made for moments. Built to connect.</small></footer>
     </main>
-    <nav className="mobile-nav">{[['home',Home],['reels',Film],['explore',Compass],['create',Plus],['messages',MessageCircle],['profile',UserRound]].map(([key,Icon])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);if(key==='messages')setChatUser(null)}}><Icon size={22}/></button>)}</nav>
+    <nav className="mobile-nav">{[['home',Home],['reels',Film],['live',Radio],['explore',Compass],['create',Plus],['messages',MessageCircle],['assistant',Bot],['profile',UserRound]].map(([key,Icon])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);if(key==='messages')setChatUser(null)}}><Icon size={22}/></button>)}</nav>
     <input ref={fileInput} className="hidden-input" type="file" accept="image/*" onChange={e=>onFileSelected(e,'post')}/>
     <input ref={chatFileInput} className="hidden-input" type="file" accept="image/*" onChange={e=>onFileSelected(e,'chat')}/>
     <input ref={reelFileInput} className="hidden-input" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={onReelSelected}/>
