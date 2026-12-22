@@ -65,7 +65,7 @@ export default function App(){
   async function loadConversation(userId){
     if(!session)return;
     const {data,error}=await supabase.from('messages').select('*').or('and(sender_id.eq.'+session.user.id+',receiver_id.eq.'+userId+'),and(sender_id.eq.'+userId+',receiver_id.eq.'+session.user.id+')').order('created_at',{ascending:true}).limit(250);
-    if(error)setNotice(error.message);else const signed=await Promise.all((data||[]).map(async m=>{if(!m.media_url)return m;const {data:asset}=await supabase.storage.from('nova-chat').createSignedUrl(m.media_url,3600);return {...m,media_url:asset?.signedUrl||''}}));setChatMessages(signed);
+    if(error)setNotice(error.message);else{const signed=await Promise.all((data||[]).map(async m=>{if(!m.media_url)return m;const {data:asset}=await supabase.storage.from('nova-chat').createSignedUrl(m.media_url,3600);return {...m,media_url:asset?.signedUrl||''}}));setChatMessages(signed)}
     await supabase.from('messages').update({is_read:true}).eq('sender_id',userId).eq('receiver_id',session.user.id).eq('is_read',false);
     loadInbox();
   }
