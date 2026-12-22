@@ -65,7 +65,7 @@ export default function App(){
   async function loadConversation(userId){
     if(!session)return;
     const {data,error}=await supabase.from('messages').select('*').or('and(sender_id.eq.'+session.user.id+',receiver_id.eq.'+userId+'),and(sender_id.eq.'+userId+',receiver_id.eq.'+session.user.id+')').order('created_at',{ascending:true}).limit(250);
-    if(error)setNotice(error.message);else setChatMessages(data||[]);
+    if(error)setNotice(error.message);else const signed=await Promise.all((data||[]).map(async m=>{if(!m.media_url)return m;const {data:asset}=await supabase.storage.from('nova-chat').createSignedUrl(m.media_url,3600);return {...m,media_url:asset?.signedUrl||''}}));setChatMessages(signed);
     await supabase.from('messages').update({is_read:true}).eq('sender_id',userId).eq('receiver_id',session.user.id).eq('is_read',false);
     loadInbox();
   }
@@ -104,13 +104,13 @@ export default function App(){
     target==='chat'?setChatMedia(item):setMedia(item);
     e.target.value='';
   }
-  async function uploadMedia(item){
+  async function uploadMedia(item,bucket='nova-media'){
     if(!item)return null;
     const ext=(item.type.split('/')[1]||'jpg').replace('jpeg','jpg').replace('svg+xml','png');
     const path=session.user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-    const {error}=await supabase.storage.from('nova-media').upload(path,item.blob,{contentType:item.type||'image/jpeg',upsert:false});
+    const {error}=await supabase.storage.from(bucket).upload(path,item.blob,{contentType:item.type||'image/jpeg',upsert:false});
     if(error)throw error;
-    return supabase.storage.from('nova-media').getPublicUrl(path).data.publicUrl;
+    return bucket==='nova-media'?supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl:path;
   }
   async function publish(e){
     e.preventDefault();if((!draft.trim()&&!media)||!session)return;
@@ -144,7 +144,7 @@ export default function App(){
     if(!chatText.trim()&&!chatMedia&&!sticker)return;
     setBusy(true);
     try{
-      const mediaUrl=chatMedia?await uploadMedia(chatMedia):null;
+      const mediaUrl=chatMedia?await uploadMedia(chatMedia,'nova-chat'):null;
       const {error}=await supabase.from('messages').insert({sender_id:session.user.id,receiver_id:chatUser.id,content:chatText.trim(),media_url:mediaUrl,sticker});
       if(error)throw error;
       setChatText('');setChatMedia(null);setShowStickers(false);await loadConversation(chatUser.id);
