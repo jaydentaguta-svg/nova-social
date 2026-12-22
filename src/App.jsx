@@ -104,10 +104,10 @@ export default function App(){
     target==='chat'?setChatMedia(item):setMedia(item);
     e.target.value='';
   }
-  async function uploadMedia(item,bucket='nova-media'){
+  async function uploadMedia(item,bucket='nova-media',recipientId=null){
     if(!item)return null;
     const ext=(item.type.split('/')[1]||'jpg').replace('jpeg','jpg').replace('svg+xml','png');
-    const path=session.user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    const filename=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;const path=bucket==='nova-chat'?session.user.id+'/'+recipientId+'/'+filename:session.user.id+'/'+filename;
     const {error}=await supabase.storage.from(bucket).upload(path,item.blob,{contentType:item.type||'image/jpeg',upsert:false});
     if(error)throw error;
     return bucket==='nova-media'?supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl:path;
@@ -144,7 +144,7 @@ export default function App(){
     if(!chatText.trim()&&!chatMedia&&!sticker)return;
     setBusy(true);
     try{
-      const mediaUrl=chatMedia?await uploadMedia(chatMedia,'nova-chat'):null;
+      const mediaUrl=chatMedia?await uploadMedia(chatMedia,'nova-chat',chatUser.id):null;
       const {error}=await supabase.from('messages').insert({sender_id:session.user.id,receiver_id:chatUser.id,content:chatText.trim(),media_url:mediaUrl,sticker});
       if(error)throw error;
       setChatText('');setChatMedia(null);setShowStickers(false);await loadConversation(chatUser.id);
