@@ -1,7 +1,7 @@
 {
   "name": "nova-social",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -18,7 +18,8 @@
     "react-dom": "^19.0.0",
     "@capacitor/camera": "^7.0.1",
     "@aparajita/capacitor-biometric-auth": "9.1.2",
-    "@capacitor/app": "^7.0.1"
+    "@capacitor/app": "^7.0.1",
+    "@skektec/capacitor-contacts": "^8.0.11"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
