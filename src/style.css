@@ -370,3 +370,61 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(prefers-reduced-motion:reduce){.mobile-nav button{transition:none}}
 
 @media(max-width:650px){.mobile-top{display:flex}}
+
+
+/* NOVA creator tools and TikTok-style Reel interactions */
+.reel-screen-actions{z-index:4;bottom:88px;gap:13px}
+.reel-screen-actions button{width:48px;height:48px;border:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;text-shadow:0 2px 10px #000}
+.reel-screen-actions button svg{width:25px;height:25px;filter:drop-shadow(0 2px 5px #0008)}
+.reel-screen-actions button small{font-size:10px;font-weight:800;line-height:1.1}
+.reel-screen-actions button.reel-action-active{color:#ff7192}
+.reel-screen-info{bottom:26px;right:82px}
+.reel-screen-info small{display:block;margin-top:6px;font-size:9px;color:#e2e7f3b8}
+.reel-sound-chip{position:absolute;left:17px;bottom:9px;display:flex;align-items:center;gap:6px;color:#fff9;font-size:9px;z-index:3}
+.reel-more-menu{position:absolute;right:58px;bottom:0;width:155px;padding:6px;border:1px solid #ffffff30;border-radius:14px;background:#111827ed;box-shadow:0 10px 35px #0008;backdrop-filter:blur(18px);z-index:10}
+.reel-more-menu button{display:block;width:100%;height:auto;padding:10px;text-align:left;border-radius:9px;background:transparent;color:#fff;font-size:11px;text-shadow:none}
+.reel-more-menu button:hover{background:#ffffff16}
+.reel-comments-backdrop{z-index:95;align-items:flex-end;padding:0}
+.reel-comments-modal{width:min(100%,620px);max-height:min(78dvh,720px);border-radius:25px 25px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:rgba(17,22,36,.97);border:1px solid #ffffff20;box-shadow:0 -18px 65px #0008;backdrop-filter:blur(28px)}
+.reel-comments-modal .modal-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #ffffff18}
+.reel-comments-modal .modal-head>div{display:grid;gap:4px}
+.reel-comments-modal .modal-head b{font:800 15px Manrope}
+.reel-comments-modal .modal-head small{font-size:10px;color:#aab6cb}
+.reel-comments-modal .comments-list{flex:1;min-height:130px;overflow:auto;padding:14px 0;display:grid;align-content:start;gap:14px}
+.reel-comment-row{display:flex;align-items:flex-start;gap:10px}
+.reel-comment-row .avatar{width:34px;height:34px;flex:none}
+.reel-comment-row>div:last-child{min-width:0}
+.reel-comment-row b{font-size:11px;color:#f4f6ff}
+.reel-comment-row p{font-size:12px;line-height:1.5;color:#e0e5f1;margin:3px 0}
+.reel-comment-row small{font-size:9px;color:#94a1b8}
+.reel-comments-modal form{display:flex;gap:8px;padding-top:12px;border-top:1px solid #ffffff18}
+.reel-comments-modal form input{flex:1;min-width:0;border:1px solid #ffffff20;border-radius:24px;background:#ffffff0c;color:#fff;padding:12px 15px;outline:0;font-size:12px}
+.reel-comments-modal form button{border:0;border-radius:22px;padding:0 18px;background:#e5f2ff;color:#172238;font-weight:900;font-size:11px}
+.camera-utility-bar{position:absolute;top:calc(126px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.camera-utility-bar button{min-width:40px;height:40px;border:1px solid #ffffff40;border-radius:50%;background:#0006;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:900;backdrop-filter:blur(16px)}
+.camera-grid-overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33.1%,#ffffff65 33.3%,transparent 33.5%,transparent 66.4%,#ffffff65 66.6%,transparent 66.8%),linear-gradient(0deg,transparent 33.1%,#ffffff65 33.3%,transparent 33.5%,transparent 66.4%,#ffffff65 66.6%,transparent 66.8%);z-index:1}
+.camera-zoom-control{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));width:min(78%,330px);display:flex;align-items:center;gap:10px;color:#fff;font-size:10px;font-weight:800}
+.camera-zoom-control input{flex:1;accent-color:#e8f3ff}
+.camera-permission-card{position:absolute;z-index:5;left:24px;right:24px;top:50%;transform:translateY(-50%);max-width:430px;margin:auto;padding:25px 22px;border:1px solid #ffffff32;border-radius:24px;background:#111a2be8;box-shadow:0 20px 60px #0009;backdrop-filter:blur(26px);text-align:center}
+.camera-permission-icon{width:58px;height:58px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(145deg,#d8f7f0,#dce2ff);color:#22273d}
+.camera-permission-icon svg{width:26px;height:26px}
+.camera-permission-card h2{font:800 21px Manrope;margin:0 0 9px}
+.camera-permission-card p{font-size:12px;line-height:1.7;color:#c1ccdf;margin:0 0 18px}
+.camera-permission-card .primary{width:100%;justify-content:center}
+.camera-later{margin-top:12px;border:0;background:transparent;color:#c2cde0;font-size:11px;padding:9px}
+.nova-photo-editor{margin:12px 0 16px;padding:14px;border:1px solid var(--nova-line);border-radius:16px;background:rgba(235,240,255,.045);display:grid;gap:12px}
+.nova-photo-editor>div{display:flex;align-items:center;justify-content:space-between}
+.nova-photo-editor>div b{display:flex;align-items:center;gap:7px;font-size:12px}
+.nova-photo-editor>div button,.rotate-edit{border:1px solid #ffffff24;border-radius:20px;background:#ffffff0b;color:#eaf1ff;padding:7px 11px;font-size:10px}
+.nova-photo-editor label{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:12px;font-size:10px;color:#c4cde0}
+.nova-photo-editor input{width:100%;accent-color:#d6e9ff}
+.nova-photo-editor .rotate-edit{display:flex;align-items:center;gap:7px;justify-self:start}
+.media-preview img{max-width:100%;max-height:460px;object-fit:contain;transition:filter .15s,transform .15s}
+@media(max-width:650px){
+ .reel-screen-actions{bottom:calc(105px + env(safe-area-inset-bottom));right:9px;gap:10px}
+ .reel-screen-info{bottom:calc(31px + env(safe-area-inset-bottom));right:76px}
+ .reel-sound-chip{bottom:calc(9px + env(safe-area-inset-bottom))}
+ .reel-comments-modal{max-height:82dvh}
+ .camera-utility-bar{top:calc(118px + env(safe-area-inset-top))}
+ .camera-zoom-control{bottom:calc(138px + env(safe-area-inset-bottom))}
+}
