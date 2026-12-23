@@ -6,7 +6,7 @@ import {
   MessageSquare, Bookmark, MoreHorizontal, ArrowLeft, Smile, X, Grid3X3,
   UserPlus, Check, Settings, WandSparkles, Film, Play, GraduationCap, Video, Bot, Radio, ShieldCheck,
   VolumeX, Users, Camera as CameraGlyph, RotateCcw, Image as ImageGlyph,
-  Repeat2, Share2, MoreVertical, Volume2, Zap, Grid2X2, ZoomIn
+  Repeat2, Share2, MoreVertical, Volume2, Zap, Grid2X2, ZoomIn, SlidersHorizontal
 } from 'lucide-react';
 
 const STICKERS = ['❤️','😂','🔥','😍','🥹','👏','✨','🙌','💯','🌻','🫶','🎉'];
