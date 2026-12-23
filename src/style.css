@@ -445,3 +445,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 .auth-shell{background:#080b11;color:#f5f6fa}.auth-shell .auth-card{background:#111720;border:1px solid #252d39;box-shadow:0 20px 60px #0008}.auth-shell input{background:#0a1018;border:1px solid #293443;color:#fff}.auth-shell .auth-logo{color:#f8fbff}
 .security-card{display:grid;gap:13px;margin-top:16px;padding:16px;border:1px solid var(--nova-line);border-radius:17px;background:rgba(255,255,255,.035)}.security-card>div{display:flex;align-items:flex-start;gap:11px}.security-card>div>svg{flex:none;color:#a9d8ff}.security-card span{display:grid;gap:5px}.security-card b{font-size:12px}.security-card small,.security-note{font-size:10px;line-height:1.5;color:var(--nova-muted)}.security-toggle{justify-self:start;border:1px solid #9bcaff55;border-radius:12px;background:#d9eaff14;color:#eaf5ff;padding:10px 13px;font-size:11px;font-weight:800}
 @media(prefers-reduced-motion:reduce){.nova-splash-logo,.nova-splash-orbit,.nova-splash-loader{animation:none!important}}
+
+/* Instagram-inspired NOVA feed refinements */
+:root{--nova-ig-bg:#080b10;--nova-ig-panel:#10141c;--nova-ig-line:#252b35}
+body{background:var(--nova-ig-bg)}
+.stories{gap:14px;padding:14px 2px 17px;border-bottom:1px solid var(--nova-ig-line)}
+.story{min-width:67px}.story-ring{width:64px;height:64px;padding:3px;background:linear-gradient(35deg,#ffd776 0%,#ff7a45 28%,#e1306c 58%,#9b36b7 82%,#5b6bd5 100%)}
+.story-ring>.avatar{border:3px solid #090c12}.story small{font-size:10px;color:#e4e7ed}
+.feed-toolbar{padding:15px 0 2px;color:#f5f6f8}.post-card{background:transparent;border:0;border-bottom:1px solid var(--nova-ig-line);border-radius:0;margin:8px 0 15px;overflow:hidden}
+.post-head{padding:12px 2px}.post-author b{font-size:13px;color:#f6f7fa}.post-author small{font-size:11px;color:#a0a8b5}.post-content{padding:0 2px 12px;font-size:13px}.post-image-wrap{max-height:none;border-radius:3px;overflow:hidden}.post-image{width:100%;max-height:720px;object-fit:cover}.post-actions{padding:10px 2px 7px;gap:17px}.post-actions button{color:#f3f4f7}.post-caption{padding:0 2px 13px;font-size:12px;color:#e3e6ec}
+.mobile-top{background:rgba(8,11,16,.94);border-bottom:1px solid #ffffff0d;backdrop-filter:blur(18px)}.mobile-top .wordmark{font-size:25px;letter-spacing:-1.5px}.mobile-nav{background:rgba(12,16,23,.9);border:1px solid #ffffff1b;box-shadow:0 8px 30px #0009}
+@media(max-width:650px){.main-content{padding-top:8px}.page-top{margin-bottom:8px}.page-top h1{font-size:23px}.stories{margin:0 -2px}.post-image-wrap{margin:0 -1px}}
