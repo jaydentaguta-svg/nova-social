@@ -23,3 +23,11 @@ NOVA Camera uses the browser camera stream API to render its own camera screen i
 ## Backend
 
 Supabase provides authentication, profiles, posts, Reels, private messages, statuses, communities and group messages. Database tables use row-level security.
+
+## Startup and security
+
+- Animated NOVA SOCIALS logo splash while the app restores its Supabase session.
+- Existing sessions continue into the app; signed-out users see sign-in or account creation.
+- Optional native biometric app lock for Android installations, using the phone's enrolled biometric or secure device credential. The app does not store fingerprint data or device unlock credentials.
+- Instagram-inspired dark feed styling with story rings and cleaner post presentation.
+- Supabase foreign-key indexes added for social, Reels, notifications and group-chat relationships.
