@@ -6,6 +6,7 @@ const permissions = [
   'android.permission.CAMERA',
   'android.permission.RECORD_AUDIO',
   'android.permission.MODIFY_AUDIO_SETTINGS',
+  'android.permission.READ_CONTACTS',
 ];
 for (const permission of permissions) {
   if (!manifest.includes(permission)) {
