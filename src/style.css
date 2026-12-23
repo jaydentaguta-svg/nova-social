@@ -428,3 +428,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
  .camera-utility-bar{top:calc(118px + env(safe-area-inset-top))}
  .camera-zoom-control{bottom:calc(138px + env(safe-area-inset-bottom))}
 }
+
+/* NOVA SOCIALS refresh: Instagram-inspired dark surfaces and reliable app entry */
+.nova-splash,.nova-lock-screen{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 42%,#182943 0%,#0b111d 42%,#070a10 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f7f8fb;overflow:hidden}
+.nova-splash-logo{width:104px;height:104px;border-radius:32px;display:grid;place-items:center;font:900 68px/1 Manrope,sans-serif;letter-spacing:-8px;padding-right:8px;color:#f7fbff;background:linear-gradient(145deg,#263c58,#101a2b 70%);border:1px solid #d8eaff55;box-shadow:0 20px 80px #4a9bff30,inset 0 1px #ffffff40;animation:nova-logo-in .9s cubic-bezier(.2,.8,.2,1) both}
+.nova-splash-logo span{color:#8ccfff}
+.nova-splash-name{margin-top:23px;font:900 15px Manrope,sans-serif;letter-spacing:5px;color:#f6f8fc}
+.nova-splash-tagline{margin-top:10px;font-size:9px;letter-spacing:3px;color:#91a6c2}
+.nova-splash-loader{width:76px;height:2px;margin-top:38px;border-radius:4px;background:linear-gradient(90deg,transparent,#a9dcff,transparent);animation:nova-loading 1.1s ease-in-out infinite}
+.nova-splash-orbit{position:absolute;width:250px;height:250px;border:1px solid #9acfff15;border-radius:50%;animation:nova-orbit 8s linear infinite}
+.nova-splash-orbit.orbit-a{transform:scaleX(1.45) rotate(28deg)}.nova-splash-orbit.orbit-b{width:330px;height:330px;transform:scaleX(.72) rotate(-35deg);animation-direction:reverse}
+.nova-lock-screen{padding:30px;text-align:center}.nova-lock-screen h1{margin:26px 0 6px;font:800 25px Manrope}.nova-lock-screen p{color:#aab8cc;font-size:13px}.nova-lock-screen .primary{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:26px;min-width:220px}.lock-signout{margin-top:20px;border:0;background:none;color:#9aabc2;font-size:12px}
+@keyframes nova-logo-in{0%{opacity:0;transform:translateY(18px) scale(.78);filter:blur(8px)}70%{opacity:1;transform:translateY(-3px) scale(1.04);filter:blur(0)}100%{transform:translateY(0) scale(1)}}
+@keyframes nova-loading{0%{transform:scaleX(.25);opacity:.45}50%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.25);opacity:.45}}
+@keyframes nova-orbit{to{rotate:360deg}}
+.auth-shell{background:#080b11;color:#f5f6fa}.auth-shell .auth-card{background:#111720;border:1px solid #252d39;box-shadow:0 20px 60px #0008}.auth-shell input{background:#0a1018;border:1px solid #293443;color:#fff}.auth-shell .auth-logo{color:#f8fbff}
+.security-card{display:grid;gap:13px;margin-top:16px;padding:16px;border:1px solid var(--nova-line);border-radius:17px;background:rgba(255,255,255,.035)}.security-card>div{display:flex;align-items:flex-start;gap:11px}.security-card>div>svg{flex:none;color:#a9d8ff}.security-card span{display:grid;gap:5px}.security-card b{font-size:12px}.security-card small,.security-note{font-size:10px;line-height:1.5;color:var(--nova-muted)}.security-toggle{justify-self:start;border:1px solid #9bcaff55;border-radius:12px;background:#d9eaff14;color:#eaf5ff;padding:10px 13px;font-size:11px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.nova-splash-logo,.nova-splash-orbit,.nova-splash-loader{animation:none!important}}
