@@ -13,6 +13,7 @@ Working branch: `release/nova-v1-hardening`
 - Android GitHub Actions run #50 completed successfully for commit `92bfd2471555999c020da90750f667b76e6c6e15`. A `nova-social-debug-apk` artifact exists (6,152,264 bytes, expires 2027-01-06). This verifies packaging only, not end-to-end app behaviour.
 - Supabase project `NOVA SOCIALS` is active and uses Postgres 17. All inspected public tables have RLS enabled.
 - Storage buckets: `nova-media` public, image-only, 10 MiB limit; `nova-reels` public, video-only, 100 MiB limit; `nova-chat` private, image-only, 10 MiB limit. Chat upload/read policies are scoped to sender/recipient folders.
+- **Important privacy gap:** `posts` supports `followers` and `private` visibility, but post images are uploaded to the public `nova-media` bucket and saved as public URLs. Row-level security can hide the post row, but a copied public media URL remains directly accessible. This must be corrected before private-account/media privacy is advertised.
 - Current Supabase advisors: leaked-password protection is disabled (warning); one unindexed FK exists on `post_saves.user_id`; multiple indexes are currently unused. Do not delete unused indexes until real query usage and workload justify it.
 - The repository tree currently contains no checked-in Supabase migration history. The live database therefore needs a reproducible schema/migration baseline before future production changes.
 - The app has no visible automated unit/component/E2E test suite in the repository. A successful Android build is not a functional test.
