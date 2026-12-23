@@ -275,3 +275,96 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
   .coming-soon-features span{font-size:9px;padding:9px 10px}
 }
 @media(prefers-reduced-motion:reduce){.orbit-one,.orbit-two,.orbit-core{animation:none!important}}
+
+
+/* NOVA FUTURE EXPERIENCE — immersive reels, floating dock and camera studio */
+.mobile-top{display:flex;align-items:center;justify-content:space-between}
+.mobile-top .wordmark{order:2;margin-left:auto;padding:0;font-size:23px;transition:opacity .22s,transform .22s}
+.mobile-top .top-icons{order:1}
+.mobile-top.scrolled .wordmark{opacity:0;transform:translateY(-10px);pointer-events:none}
+.mobile-nav{left:50%;right:auto;transform:translateX(-50%);width:min(94vw,480px);bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(232,239,255,.2);border-radius:24px;padding:8px 9px;background:rgba(29,32,49,.72);box-shadow:0 12px 42px #02040b88,inset 0 1px #ffffff20;backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+.mobile-nav button{flex:1;display:grid;place-items:center;min-height:42px;border-radius:16px;transition:background .2s,transform .2s}
+.mobile-nav button.selected{background:rgba(214,229,255,.15);color:#e6f4ff;box-shadow:inset 0 0 0 1px #d8e8ff24}
+.mobile-nav button:nth-child(3){width:48px;flex:0 0 48px;border-radius:16px;background:linear-gradient(145deg,#e4f7f3,#d6dfff 60%,#eedbff);color:#24263d;box-shadow:0 5px 20px #b9d6ff33}
+.mobile-nav button:active{transform:scale(.94)}
+.reels-page.reels-immersive{max-width:760px;margin:0 auto;position:relative}
+.reels-overlay-top{height:48px;display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;position:relative;z-index:3}
+.reels-overlay-top button{border:0;background:none;color:#aeb7c9;font-weight:800;font-size:13px;padding:8px 3px}
+.reels-overlay-top button.active{color:#fff;text-shadow:0 0 18px #d9e8ff88}
+.reels-overlay-top .reels-add{position:absolute;right:4px;top:5px;color:#fff}
+.reel-feed{height:min(76vh,820px);overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;display:flex;flex-direction:column;gap:0;border-radius:22px}
+.reel-feed::-webkit-scrollbar{display:none}
+.reel-screen{position:relative;flex:0 0 100%;height:100%;min-height:480px;overflow:hidden;scroll-snap-align:start;background:#05070d}
+.reel-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070d}
+.reel-screen-shade{position:absolute;inset:0;background:linear-gradient(180deg,#05071180,transparent 25%,transparent 58%,#050711b8);pointer-events:none}
+.reel-screen-top{position:absolute;top:17px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#fff}
+.nova-reel-mark{font:900 18px Manrope;letter-spacing:-1px}.nova-reel-mark span{color:#cfe9ff}
+.reel-screen-info{position:absolute;left:18px;right:76px;bottom:24px;color:#fff;text-shadow:0 2px 12px #000}
+.reel-screen-info b{font-size:13px}.reel-screen-info p{font-size:12px;line-height:1.5;margin:7px 0 0;white-space:pre-wrap}
+.reel-screen-actions{position:absolute;right:14px;bottom:28px;display:grid;gap:17px}
+.reel-screen-actions button{width:43px;height:43px;border-radius:50%;border:1px solid #ffffff38;background:#ffffff18;color:#fff;display:grid;place-items:center;backdrop-filter:blur(14px)}
+.reel-screen-actions svg{width:19px}
+.reels-empty-full{min-height:65vh;border:1px solid var(--nova-line);border-radius:22px;background:linear-gradient(145deg,#20263b,#111522);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.reels-empty-full>svg{width:42px;height:42px;color:#d9e8ff}.reels-empty-full h2{font:800 22px Manrope}.reels-empty-full p{font-size:12px;color:var(--nova-muted);max-width:260px;line-height:1.6}
+.chat-switcher{display:flex;gap:7px;padding:5px;margin-bottom:13px;border:1px solid var(--nova-line);border-radius:17px;background:rgba(235,240,255,.055);backdrop-filter:blur(16px)}
+.chat-switcher button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;background:transparent;color:#aeb9ce;padding:11px 5px;font-size:11px;font-weight:800}
+.chat-switcher button svg{width:16px;height:16px}
+.chat-switcher button.active{background:linear-gradient(130deg,#d9f4f0,#d9ddff 65%,#f2dcff);color:#25263c;box-shadow:0 5px 18px #c7d9ff20}
+.status-page,.communities-page{padding:16px;border:1px solid var(--nova-line);border-radius:20px;background:rgba(25,29,44,.76);box-shadow:0 15px 40px #02040b30}
+.status-create,.group-create{display:grid;gap:10px;padding:14px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff08;margin-bottom:18px}
+.status-create b,.group-create b{font-size:14px}
+.status-create textarea,.group-create input{width:100%;border:1px solid #ffffff20;border-radius:12px;background:#0d1728;color:#fff;padding:12px;outline:0;font:inherit;font-size:12px}
+.status-list,.group-list{display:grid;gap:10px}
+.status-card,.group-card{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #ffffff16;border-radius:15px;background:#ffffff07}
+.status-card>div:last-child,.group-card>div:nth-child(2){min-width:0;flex:1}
+.status-card b,.group-card b{font-size:12px}
+.status-card p,.group-card p{font-size:11px;line-height:1.5;color:#c3cada;margin:5px 0}
+.status-card small{font-size:9px;color:#8997ae}
+.group-create .primary{display:flex;align-items:center;justify-content:center;gap:8px}
+.communities-page h3{font:800 15px Manrope;margin:18px 0 12px}
+.group-icon{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#d9f4f0,#d9ddff);color:#26283c}
+.group-card>button{border:1px solid #dce8ff55;background:#ffffff12;color:#eef5ff;border-radius:11px;padding:9px 13px;font-size:10px;font-weight:800}
+.group-chat{display:flex;flex-direction:column;min-height:65vh}
+.group-chat-head{display:flex;align-items:center;gap:12px;padding:8px 0 14px;border-bottom:1px solid #ffffff18}
+.group-chat-head>div{display:grid;gap:4px}.group-chat-head b{font-size:14px}.group-chat-head small{font-size:10px;color:#aab5ca}
+.group-chat-stream{flex:1;min-height:300px;overflow:auto;padding:18px 0;display:flex;flex-direction:column;gap:12px}
+.privacy-toggle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12px;color:#e9efff}
+.privacy-toggle input{width:17px;height:17px;accent-color:#cfe8ff}
+.privacy-toggle small{width:100%;padding-left:26px;color:#9eabc0;font-size:10px}
+.camera-studio{position:fixed;inset:0;z-index:80;background:#02040a;overflow:hidden;color:#fff}
+.camera-preview-live{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02040a}
+.camera-vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0009,transparent 24%,transparent 62%,#000b)}
+.camera-studio header{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:2px}
+.camera-studio header button,.camera-controls button{width:43px;height:43px;border:1px solid #ffffff48;border-radius:50%;background:#ffffff20;color:#fff;display:grid;place-items:center;backdrop-filter:blur(18px)}
+.camera-mode-switch{position:absolute;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:5px;border:1px solid #ffffff35;border-radius:30px;background:#0005;backdrop-filter:blur(18px)}
+.camera-mode-switch button{border:0;border-radius:22px;background:transparent;color:#c5c9d4;padding:9px 16px;font-size:10px;font-weight:900;letter-spacing:1px}
+.camera-mode-switch button.active{background:#f4f5ff;color:#202236}
+.camera-filters{position:absolute;left:0;right:0;bottom:calc(155px + env(safe-area-inset-bottom));display:flex;gap:9px;overflow-x:auto;padding:12px 17px;scrollbar-width:none}
+.camera-filters button{flex:none;border:1px solid #ffffff45;border-radius:30px;background:#0005;color:#fff;padding:10px 14px;font-size:10px;font-weight:800;backdrop-filter:blur(14px)}
+.camera-filters button.active{background:#eef3ff;color:#1d2335;border-color:#fff}
+.camera-controls{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-evenly}
+.camera-controls .camera-shutter{width:76px;height:76px;border:4px solid #fff;background:#ffffff30;padding:6px}
+.camera-shutter span{width:100%;height:100%;border-radius:50%;background:#fff;display:block;transition:all .15s}
+.camera-shutter.recording span{border-radius:10px;background:#ff526e;transform:scale(.6)}
+.recording-indicator{position:absolute;top:calc(132px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:1px}
+.recording-indicator i{width:8px;height:8px;border-radius:50%;background:#ff4f70;box-shadow:0 0 15px #ff4f70}
+@media(max-width:650px){
+ .main-content:has(.reels-immersive)>.page-top{display:none}
+ .main-content:has(.reels-immersive){padding:0!important;margin:0!important}
+ .reels-page.reels-immersive{position:fixed;inset:0;z-index:18;max-width:none;margin:0;background:#05070d}
+ .reels-overlay-top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;z-index:5;height:48px;padding:0 55px}
+ .reels-overlay-top .reels-add{right:17px}
+ .reel-feed{position:absolute;inset:0;height:100dvh;border-radius:0}
+ .reel-screen{height:100dvh;min-height:100dvh}
+ .reel-screen-top{top:calc(68px + env(safe-area-inset-top))}
+ .reel-screen-info{bottom:calc(26px + env(safe-area-inset-bottom));left:17px}
+ .reel-screen-actions{bottom:calc(30px + env(safe-area-inset-bottom));right:13px}
+ .main-content:has(.reels-immersive)~.mobile-nav{display:none}
+ .mobile-top{padding-left:17px;padding-right:17px}
+ .mobile-top .wordmark{font-size:21px}
+ .mobile-nav{width:calc(100vw - 36px);bottom:calc(9px + env(safe-area-inset-bottom))}
+ .chat-switcher button{font-size:10px;gap:5px}
+ .chat-switcher button svg{width:14px}
+ .status-page,.communities-page{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-nav button{transition:none}}
