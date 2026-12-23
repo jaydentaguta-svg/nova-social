@@ -27,17 +27,24 @@ jobs:
       - run: node scripts/ensure-android-permissions.mjs
       - name: Configure persistent Android release signing
         env:
-          NOVA_ANDROID_KEYSTORE_BASE64: ${{ secrets.NOVA_ANDROID_KEYSTORE_BASE64 }}
-          NOVA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.NOVA_ANDROID_KEYSTORE_PASSWORD }}
-          NOVA_ANDROID_KEY_ALIAS: ${{ secrets.NOVA_ANDROID_KEY_ALIAS }}
-          NOVA_ANDROID_KEY_PASSWORD: ${{ secrets.NOVA_ANDROID_KEY_PASSWORD }}
+          NOVA_ANDROID_SIGNING_BUNDLE: ${{ secrets.NOVA_ANDROID_SIGNING_BUNDLE }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: |
-          test -n "$NOVA_ANDROID_KEYSTORE_BASE64" || (echo "Missing NOVA_ANDROID_KEYSTORE_BASE64 GitHub secret" && exit 1)
-          test -n "$NOVA_ANDROID_KEYSTORE_PASSWORD" || (echo "Missing NOVA_ANDROID_KEYSTORE_PASSWORD GitHub secret" && exit 1)
-          test -n "$NOVA_ANDROID_KEY_ALIAS" || (echo "Missing NOVA_ANDROID_KEY_ALIAS GitHub secret" && exit 1)
-          test -n "$NOVA_ANDROID_KEY_PASSWORD" || (echo "Missing NOVA_ANDROID_KEY_PASSWORD GitHub secret" && exit 1)
-          printf '%s' "$NOVA_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/nova-release.keystore
+          test -n "$NOVA_ANDROID_SIGNING_BUNDLE" || (echo "Missing NOVA_ANDROID_SIGNING_BUNDLE GitHub secret" && exit 1)
+          node - <<'NODE'
+          const fs = require('fs');
+          const b = JSON.parse(Buffer.from(process.env.NOVA_ANDROID_SIGNING_BUNDLE, 'base64').toString('utf8'));
+          for (const k of ['keystore_base64','keystore_password','key_alias','key_password']) {
+            if (!b[k]) throw new Error('Signing bundle is incomplete: ' + k);
+          }
+          fs.writeFileSync('android/app/nova-release.keystore', Buffer.from(b.keystore_base64, 'base64'));
+          fs.appendFileSync(process.env.GITHUB_ENV, [
+            'NOVA_ANDROID_KEYSTORE_PASSWORD=' + b.keystore_password,
+            'NOVA_ANDROID_KEY_ALIAS=' + b.key_alias,
+            'NOVA_ANDROID_KEY_PASSWORD=' + b.key_password,
+            ''
+          ].join('\n'));
+          NODE
           node scripts/prepare-android-release.mjs
       - run: cd android && chmod +x gradlew && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
