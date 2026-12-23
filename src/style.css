@@ -510,3 +510,36 @@ body{background:var(--nova-ig-bg)}
 .chat-head{display:flex;align-items:center;gap:10px}.chat-head>div:nth-of-type(1){min-width:0;flex:1}.chat-call-actions{display:flex;align-items:center;gap:6px;margin-left:auto}.chat-call-actions button{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.06);color:#e9f6ff;transition:background .2s,transform .2s}.chat-call-actions button:active{transform:scale(.9);background:rgba(140,210,255,.2)}
 @media(max-width:650px){.mobile-nav{justify-content:flex-start;gap:4px;padding:9px 10px}.mobile-nav button{flex-basis:40px;width:40px;height:40px}.main-content{padding-bottom:105px}}
 @media(prefers-reduced-motion:reduce){.mobile-nav,.mobile-nav button,.post-menu-popover{animation:none!important;transition:none!important}}
+
+/* NOVA polish pass: restore centered dock and refine the profile hierarchy */
+.mobile-nav{left:50%!important;right:auto!important;bottom:max(13px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(94vw,540px)!important;max-width:540px;justify-content:space-between!important;gap:5px!important;overflow:visible!important;scroll-snap-type:none!important;padding:9px 13px!important;border-radius:30px!important;background:linear-gradient(115deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 40%,rgba(104,185,255,.12) 75%,rgba(255,255,255,.08)),rgba(9,15,25,.68)!important;backdrop-filter:blur(30px) saturate(190%)!important;-webkit-backdrop-filter:blur(30px) saturate(190%)!important;box-shadow:0 12px 40px rgba(0,0,0,.42),inset 0 1px 1px rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.08)!important}
+.mobile-nav button{flex:1 1 0!important;min-width:0!important;max-width:48px!important;width:auto!important;height:44px!important;border-radius:18px!important;overflow:visible;isolation:isolate}
+.mobile-nav button.selected{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.mobile-nav button.selected:before{content:'';position:absolute;z-index:-1;inset:1px -1px;border-radius:18px;background:radial-gradient(ellipse at 30% 15%,rgba(255,255,255,.46),transparent 48%),linear-gradient(145deg,rgba(158,225,255,.34),rgba(107,158,255,.12) 60%,rgba(255,255,255,.13));border:1px solid rgba(222,244,255,.28);box-shadow:inset 0 1px 5px rgba(255,255,255,.2),0 0 16px rgba(115,195,255,.14);animation:novaWaterPulse 2.8s ease-in-out infinite}
+.mobile-nav button.selected:after{bottom:2px;width:5px;height:5px;background:#b7f1ff;box-shadow:0 0 10px 3px rgba(126,220,255,.55)}
+@keyframes novaWaterPulse{0%,100%{border-radius:18px 18px 17px 19px;filter:brightness(1)}50%{border-radius:15px 20px 18px 16px;filter:brightness(1.16)}}
+.instagram-profile{padding-bottom:120px!important}
+.instagram-profile .profile-details{padding:17px 18px 0!important}
+.instagram-profile .profile-topline{grid-template-columns:104px 1fr!important;gap:16px!important;margin-bottom:13px!important}
+.profile-photo-control{position:relative;display:block;width:100px;height:100px;flex:none;padding:0;border:0;border-radius:50%;background:transparent;overflow:visible}
+.profile-photo-control>.avatar,.profile-photo-control>img{display:block;width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid rgba(220,238,255,.85);padding:3px;background:#0b111a}
+.profile-photo-control>span{position:absolute;right:0;bottom:1px;width:29px;height:29px;border:2px solid #0a0e14;border-radius:50%;display:grid;place-items:center;background:#f0f5fb;color:#121923}
+.instagram-profile .profile-stats{gap:3px!important}
+.instagram-profile .profile-stats b{font-size:18px!important;font-weight:750}
+.instagram-profile .profile-stats small{font-size:12px!important}
+.instagram-profile .profile-heading{margin:4px 0 0!important}
+.instagram-profile .profile-heading h2{font-size:15px!important;font-weight:750}
+.instagram-profile .profile-details>p{margin:7px 0 12px!important;color:#e5e9f0}
+.instagram-profile .profile-buttons{grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0 8px!important}
+.instagram-profile .profile-buttons button{padding:10px 8px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:9px!important;background:#252b34!important;font-size:12px!important}
+.instagram-profile .profile-highlights{padding:13px 0 17px!important;gap:17px!important}
+.instagram-profile .highlight-circle{width:68px!important;height:68px!important}
+.instagram-profile .profile-grid-switch{grid-template-columns:1fr 1fr!important}
+.instagram-profile .profile-edit-area{display:none;padding:12px 0 16px!important}
+.instagram-profile .profile-edit-area.open{display:block!important;animation:novaMenuIn .2s ease-out}
+.instagram-profile .edit-profile{display:grid;gap:10px}
+.instagram-profile .edit-profile input,.instagram-profile .edit-profile textarea{width:100%;max-width:none;box-sizing:border-box;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:#111923;color:#f5f7fb;padding:12px;font:inherit;font-size:13px}
+.instagram-profile .profile-photo-picker{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.07);color:#eaf4ff;font-size:12px;font-weight:700}
+.instagram-profile .instagram-gallery{border-top:1px solid rgba(255,255,255,.08)}
+@media(max-width:650px){.mobile-nav{width:calc(100vw - 28px)!important;max-width:540px!important;justify-content:space-between!important;padding:8px 10px!important}.mobile-nav button{max-width:46px!important;height:43px!important}.instagram-profile{margin:-5px -12px 0!important;width:calc(100% + 24px)!important}.instagram-profile .profile-details{padding:12px 16px 0!important}.instagram-profile .profile-topline{grid-template-columns:100px 1fr!important;gap:12px!important}.profile-photo-control,.profile-photo-control>.avatar,.profile-photo-control>img{width:94px;height:94px}}
+@media(prefers-reduced-motion:reduce){.mobile-nav button.selected:before{animation:none!important}}
