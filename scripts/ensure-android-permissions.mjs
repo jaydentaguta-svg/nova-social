@@ -5,6 +5,7 @@ let manifest = await readFile(manifestPath, 'utf8');
 const permissions = [
   'android.permission.CAMERA',
   'android.permission.RECORD_AUDIO',
+  'android.permission.MODIFY_AUDIO_SETTINGS',
 ];
 for (const permission of permissions) {
   if (!manifest.includes(permission)) {
