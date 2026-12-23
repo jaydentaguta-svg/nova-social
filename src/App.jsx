@@ -207,7 +207,16 @@ export default function App(){
     const result=liked?await supabase.from('likes').delete().eq('post_id',post.id).eq('user_id',session.user.id):await supabase.from('likes').insert({post_id:post.id,user_id:session.user.id});
     if(result.error)setNotice(result.error.message);else loadPosts();
   }
-  async function togglePostSave(post){\n    const saved=post.post_saves?.some(x=>x.user_id===session.user.id);\n    const result=saved?await supabase.from('post_saves').delete().eq('post_id',post.id).eq('user_id',session.user.id):await supabase.from('post_saves').insert({post_id:post.id,user_id:session.user.id});\n    if(result.error)setNotice(result.error.message);else await loadPosts();\n  }\n  async function sharePost(post){\n    const url=window.location.origin+'/?post='+post.id;\n    try{if(navigator.share)await navigator.share({title:'NOVA post',text:post.content||'Check out this post on NOVA',url});else{await navigator.clipboard.writeText(url);setNotice('Post link copied.')}}catch(e){if(e?.name!=='AbortError')setNotice('Could not share this post.')}\n  }\n  async function updateProfile(e){
+  async function togglePostSave(post){
+    const saved=post.post_saves?.some(x=>x.user_id===session.user.id);
+    const result=saved?await supabase.from('post_saves').delete().eq('post_id',post.id).eq('user_id',session.user.id):await supabase.from('post_saves').insert({post_id:post.id,user_id:session.user.id});
+    if(result.error)setNotice(result.error.message);else await loadPosts();
+  }
+  async function sharePost(post){
+    const url=window.location.origin+'/?post='+post.id;
+    try{if(navigator.share)await navigator.share({title:'NOVA post',text:post.content||'Check out this post on NOVA',url});else{await navigator.clipboard.writeText(url);setNotice('Post link copied.')}}catch(e){if(e?.name!=='AbortError')setNotice('Could not share this post.')}
+  }
+  async function updateProfile(e){
     e.preventDefault();setBusy(true);
     const {error}=await supabase.from('profiles').update({username:username.toLowerCase().replace(/[^a-z0-9_]/g,''),full_name:fullName,bio:bioDraft,is_private:isPrivate}).eq('id',session.user.id);
     setBusy(false);setNotice(error?.message||'Profile updated.');loadProfile();
