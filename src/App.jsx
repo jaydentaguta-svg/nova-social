@@ -3,12 +3,13 @@ import { supabase } from './supabase';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
+import { Contacts } from '@skektec/capacitor-contacts';
 import {
   Heart, MessageCircle, Home, Compass, UserRound, LogOut, Send, Sparkles,
   ImagePlus, LoaderCircle, Bell, Search, Plus, Camera as CameraIcon, Images,
   MessageSquare, Bookmark, MoreHorizontal, ArrowLeft, Smile, X, Grid3X3,
   UserPlus, Check, Settings, WandSparkles, Film, Play, GraduationCap, Video, Bot, Radio, ShieldCheck,
-  VolumeX, Users, Camera as CameraGlyph, RotateCcw, Image as ImageGlyph,
+  VolumeX, Users, ContactRound, Camera as CameraGlyph, RotateCcw, Image as ImageGlyph,
   Repeat2, Share2, MoreVertical, Volume2, Zap, Grid2X2, ZoomIn, SlidersHorizontal
 } from 'lucide-react';
 
@@ -28,6 +29,7 @@ export default function App(){
   const [reelCommentTarget,setReelCommentTarget]=useState(null),[reelComments,setReelComments]=useState([]),[reelCommentDraft,setReelCommentDraft]=useState(''),[reelHiddenIds,setReelHiddenIds]=useState([]),[reelMenuId,setReelMenuId]=useState(null);
   const [cameraOpen,setCameraOpen]=useState(false),[cameraFacing,setCameraFacing]=useState('user'),[cameraFilter,setCameraFilter]=useState('none'),[cameraMode,setCameraMode]=useState('photo'),[recording,setRecording]=useState(false),[cameraPermissionError,setCameraPermissionError]=useState(''),[flashOn,setFlashOn]=useState(false),[cameraZoom,setCameraZoom]=useState(1),[showCameraGrid,setShowCameraGrid]=useState(false);
   const [chatSection,setChatSection]=useState('chats'),[statuses,setStatuses]=useState([]),[statusDraft,setStatusDraft]=useState(''),[groups,setGroups]=useState([]),[myGroupIds,setMyGroupIds]=useState([]),[activeGroup,setActiveGroup]=useState(null),[groupMessages,setGroupMessages]=useState([]),[groupDraft,setGroupDraft]=useState(''),[groupName,setGroupName]=useState(''),[groupDescription,setGroupDescription]=useState('');
+  const [deviceContacts,setDeviceContacts]=useState([]),[contactsSearch,setContactsSearch]=useState(''),[contactsLoading,setContactsLoading]=useState(false),[selectedContact,setSelectedContact]=useState(null);
   const [bioDraft,setBioDraft]=useState(''),[isPrivate,setIsPrivate]=useState(false),[scrolled,setScrolled]=useState(false),[feedMode,setFeedMode]=useState('for_you'),[profileGridMode,setProfileGridMode]=useState('posts'),[postMenuId,setPostMenuId]=useState(null),[profileEditOpen,setProfileEditOpen]=useState(false),[profilePhoto,setProfilePhoto]=useState(null);
   const [photoEdits,setPhotoEdits]=useState({brightness:100,contrast:100,saturation:100,rotation:0});
   const fileInput=useRef(null),chatFileInput=useRef(null),reelFileInput=useRef(null),profilePhotoInput=useRef(null),cameraVideoRef=useRef(null),cameraStreamRef=useRef(null),mediaRecorderRef=useRef(null),recordedChunksRef=useRef([]),touchStartX=useRef(0);
@@ -142,7 +144,9 @@ export default function App(){
   async function authenticate(e){
     e.preventDefault();setBusy(true);setNotice('');
     let result;
-    if(authMode==='signup')result=await supabase.auth.signUp({email,password,options:{data:{username:username.toLowerCase().replace(/[^a-z0-9_]/g,''),full_name:fullName}}});
+    if(authMode==='signup')const cleanUsername=username.trim().replace(/^@/,'').toLowerCase();
+    if(authMode==='signup'&&!/^[a-z0-9_]{3,20}$/.test(cleanUsername)){setBusy(false);setNotice('Choose a username with 3–20 letters, numbers or underscores.');return}
+    if(authMode==='signup')result=await supabase.auth.signUp({email,password,options:{data:{username:cleanUsername,full_name:fullName}}});
     else result=await supabase.auth.signInWithPassword({email,password});
     setBusy(false);setNotice(result.error?.message||(authMode==='signup'?'Account created. Check your email if confirmation is enabled.':'Welcome back.'));
   }
@@ -229,10 +233,32 @@ export default function App(){
     const url=window.location.origin+'/?post='+post.id;
     try{if(navigator.share)await navigator.share({title:'NOVA post',text:post.content||'Check out this post on NOVA',url});else{await navigator.clipboard.writeText(url);setNotice('Post link copied.')}}catch(e){if(e?.name!=='AbortError')setNotice('Could not share this post.')}
   }
+  async function loadDeviceContacts(){
+    if(!Capacitor.isNativePlatform()){setNotice('Contact access is available in the installed Android app.');return}
+    setContactsLoading(true);setNotice('');
+    try{
+      const result=await Contacts.getContacts({projection:{name:true,phones:true}});
+      const list=result?.contacts||[];
+      setDeviceContacts(list.map(c=>({id:c.id,name:c.name?.display||c.name?.given||c.displayName||'Contact',phones:c.phones||c.phoneNumbers||[]})).filter(c=>c.phones.length));
+      setNotice(list.length?'Contacts loaded on this device.':'No contacts with phone numbers were found.');
+    }catch(error){setNotice(error?.message||'NOVA could not access your contacts. Check the permission and try again.')}
+    setContactsLoading(false);
+  }
+  async function inviteDeviceContact(contact){
+    const phone=contact.phones?.[0]?.number||contact.phones?.[0]?.value||'';
+    const message='Hey '+contact.name+', join me on NOVA SOCIAL. Find me as @'+(profile?.username||'')+'. Let’s connect!';
+    try{
+      if(navigator.share){await navigator.share({title:'Join me on NOVA SOCIAL',text:message});}
+      else if(navigator.clipboard){await navigator.clipboard.writeText(message);setNotice('Invitation copied. You can paste it into WhatsApp or SMS.');}
+      else setNotice(message);
+    }catch(error){if(error?.name!=='AbortError')setNotice(error?.message||'Could not open the share sheet.')}
+  }
   async function updateProfile(e){
     e.preventDefault();setBusy(true);setNotice('');
     try{
-      const updates={username:username.toLowerCase().replace(/[^a-z0-9_]/g,''),full_name:fullName.trim(),bio:bioDraft,is_private:isPrivate};
+      const cleanUsername=username.trim().replace(/^@/,'').toLowerCase();
+      if(!/^[a-z0-9_]{3,20}$/.test(cleanUsername))throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
+      const updates={username:cleanUsername,full_name:fullName.trim(),bio:bioDraft,is_private:isPrivate};
       if(profilePhoto)updates.avatar_url=await uploadMedia(profilePhoto,'nova-media');
       const {error}=await supabase.from('profiles').update(updates).eq('id',session.user.id);
       if(error)throw error;
@@ -293,9 +319,9 @@ export default function App(){
 
   return <div className="nova-app">
     <header className={'mobile-top '+(scrolled?'scrolled':'')}><button className="wordmark" onClick={()=>setTab('home')}>NOVA<span>.</span></button><div className="top-icons"><button aria-label="Notifications" onClick={()=>setTab('notifications')}><Heart/></button><button aria-label="Direct messages" onClick={()=>setTab('messages')}><Send/></button><button onClick={()=>setTab('create')}><Plus/></button></div></header>
-    <aside className="sidebar"><button className="wordmark" onClick={()=>setTab('home')}>NOVA<span>.</span></button><nav>{[['home',Home,'Home'],['reels',Film,'Reels'],['live',Radio,'Live'],['explore',Compass,'Explore'],['create',Plus,'Create'],['messages',MessageCircle,'Messages'],['assistant',Bot,'NOVA AI'],['notifications',Bell,'Activity'],['profile',UserRound,'Profile']].map(([key,Icon,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);if(key==='create')setMedia(null)}}><Icon size={21}/>{label}</button>)}</nav><button className="primary compose-side" onClick={()=>setTab('create')}>＋ Create post</button><div className="side-user">{avatar(profile)}<div><b>{profile?.full_name||profile?.username||'NOVA member'}</b><small>@{profile?.username||'member'}</small></div><button className="plain-icon" title="Sign out" onClick={()=>supabase.auth.signOut()}><LogOut size={17}/></button></div></aside>
+    <aside className="sidebar"><button className="wordmark" onClick={()=>setTab('home')}>NOVA<span>.</span></button><nav>{[['home',Home,'Home'],['reels',Film,'Reels'],['live',Radio,'Live'],['explore',Compass,'Explore'],['contacts',ContactRound,'Contacts'],['create',Plus,'Create'],['messages',MessageCircle,'Messages'],['assistant',Bot,'NOVA AI'],['notifications',Bell,'Activity'],['profile',UserRound,'Profile']].map(([key,Icon,label])=><button key={key} className={tab===key?'selected':''} onClick={()=>{setTab(key);if(key==='create')setMedia(null)}}><Icon size={21}/>{label}</button>)}</nav><button className="primary compose-side" onClick={()=>setTab('create')}>＋ Create post</button><div className="side-user">{avatar(profile)}<div><b>{profile?.full_name||profile?.username||'NOVA member'}</b><small>@{profile?.username||'member'}</small></div><button className="plain-icon" title="Sign out" onClick={()=>supabase.auth.signOut()}><LogOut size={17}/></button></div></aside>
     <main className="main-content" onTouchStart={e=>{touchStartX.current=e.touches[0].clientX}} onTouchEnd={e=>{if(tab==='home'&&touchStartX.current<34&&e.changedTouches[0].clientX-touchStartX.current>90)setCameraOpen(true)}}>
-      <div className="page-top"><div><div className="eyebrow">YOUR SOCIAL UNIVERSE</div><h1>{tab==='home'?'Home':tab==='reels'?'NOVA Reels':tab==='explore'?'Discover':tab==='create'?'Create a moment':tab==='messages'?'Messages':tab==='assistant'?'NOVA AI':tab==='live'?'NOVA Live':tab==='profile'?'Your profile':'Activity'}</h1></div>{tab!=='messages'&&<button className="top-profile" onClick={()=>setTab('profile')}>{avatar(profile)}</button>}</div>
+      <div className="page-top"><div><div className="eyebrow">YOUR SOCIAL UNIVERSE</div><h1>{tab==='home'?'Home':tab==='reels'?'NOVA Reels':tab==='explore'?'Discover':tab==='contacts'?'Contacts':tab==='create'?'Create a moment':tab==='messages'?'Messages':tab==='assistant'?'NOVA AI':tab==='live'?'NOVA Live':tab==='profile'?'Your profile':'Activity'}</h1></div>{tab!=='messages'&&<button className="top-profile" onClick={()=>setTab('profile')}>{avatar(profile)}</button>}</div>
 
       {tab==='home'&&<><section className="stories"><button className="story add-story" onClick={()=>setTab('create')}><span className="story-ring add-ring"><Plus/></span><small>Your story</small></button>{people.slice(0,12).map(p=><button className="story" key={p.id} onClick={()=>{setUserSearch(p.username);setTab('explore')}}><span className="story-ring">{avatar(p)}</span><small>{p.username||'nova_user'}</small></button>)}</section><div className="feed-toolbar"><div className="feed-switch"><button className={feedMode==='for_you'?'active':''} onClick={()=>setFeedMode('for_you')}>For you</button><button className={feedMode==='following'?'active':''} onClick={()=>setFeedMode('following')}>Following</button></div><button onClick={loadPosts}>Latest <span>⌄</span></button></div>{busy&&!posts.length?<div className="loading"><LoaderCircle className="spin"/> Loading your feed…</div>:feedPosts.map(postCard)}{!visiblePosts.length&&!busy&&<div className="empty"><Sparkles/><h3>Your story starts here</h3><p>Share the first photo or moment with the NOVA community.</p><button className="primary" onClick={()=>setTab('create')}>Create your first post</button></div>}</>}
 
@@ -325,6 +351,14 @@ export default function App(){
 <section className="security-card"><div><ShieldCheck size={20}/><span><b>App security</b><small>Use your phone's fingerprint or secure device credential to unlock NOVA.</small></span></div><button type="button" className="security-toggle" onClick={toggleBiometricLock} disabled={securityBusy}>{securityBusy?'Checking…':localStorage.getItem('nova_biometric_lock')==='enabled'?'Disable unlock':'Enable fingerprint lock'}</button>{!Capacitor.isNativePlatform()&&<small className="security-note">Available after installing the Android app.</small>}</section><button className="signout-btn" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button>
 </section>}
 
+      {tab==='contacts'&&<section className="contacts-page">
+        <div className="contacts-intro"><div className="contacts-icon"><ContactRound size={25}/></div><div><h2>Find your people</h2><p>Choose people from your phone contacts and invite them to NOVA. Your address book stays on your device — NOVA does not upload it.</p></div></div>
+        <button className="primary contacts-load" onClick={loadDeviceContacts} disabled={contactsLoading}>{contactsLoading?<LoaderCircle className="spin"/>:<ContactRound size={18}/>} {contactsLoading?'Loading contacts…':'Open phone contacts'}</button>
+        <div className="contacts-search"><Search size={18}/><input value={contactsSearch} onChange={e=>setContactsSearch(e.target.value)} placeholder="Search your contacts"/></div>
+        {deviceContacts.filter(c=>c.name.toLowerCase().includes(contactsSearch.toLowerCase())).map(contact=><div className="device-contact" key={contact.id}><div className="contact-avatar">{initials(contact.name)}</div><div className="contact-person"><b>{contact.name}</b><small>{contact.phones[0]?.number||contact.phones[0]?.value||'Phone contact'}</small></div><button className="contact-invite" onClick={()=>inviteDeviceContact(contact)}>Invite <Send size={14}/></button></div>)}
+        {!deviceContacts.length&&<div className="contacts-empty"><ContactRound size={28}/><b>Your contacts will appear here</b><span>Tap “Open phone contacts” and allow access when Android asks. You choose when to send each invitation.</span></div>}
+        <div className="contacts-username"><b>Connect by username instead</b><p>Search NOVA members by their unique @username.</p><button onClick={()=>setTab('explore')}>Find people <ArrowLeft size={15}/></button></div>
+      </section>}
       {tab==='notifications'&&<div className="empty"><Bell/><h3>You're all caught up</h3><p>New activity will appear here.</p></div>}
       <footer className="creator-footer"><span>© 2026 NOVA SOCIAL</span><span>Created with vision by <b>Jayden Taguta</b></span><small>Made for moments. Built to connect.</small></footer>
     </main>
