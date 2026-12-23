@@ -278,7 +278,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 
 /* NOVA FUTURE EXPERIENCE — immersive reels, floating dock and camera studio */
-.mobile-top{display:flex;align-items:center;justify-content:space-between}
+.mobile-top{align-items:center;justify-content:space-between}
 .mobile-top .wordmark{order:2;margin-left:auto;padding:0;font-size:23px;transition:opacity .22s,transform .22s}
 .mobile-top .top-icons{order:1}
 .mobile-top.scrolled .wordmark{opacity:0;transform:translateY(-10px);pointer-events:none}
@@ -368,3 +368,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{
  .status-page,.communities-page{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){.mobile-nav button{transition:none}}
+
+@media(max-width:650px){.mobile-top{display:flex}}
