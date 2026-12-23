@@ -20,7 +20,7 @@ const errorText = e => e?.message || 'Something went wrong. Please try again.';
 export default function App(){
   const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[posts,setPosts]=useState([]),[people,setPeople]=useState([]);
   const [authReady,setAuthReady]=useState(false),[splashVisible,setSplashVisible]=useState(true),[appLocked,setAppLocked]=useState(false),[biometricAvailable,setBiometricAvailable]=useState(false),[securityBusy,setSecurityBusy]=useState(false);
-  const [tab,setTab]=useState('home'),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState(''),[fullName,setFullName]=useState('');
+  const [tab,setTabState]=useState('home'),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState(''),[fullName,setFullName]=useState('');
   const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[search,setSearch]=useState('');
   const [media,setMedia]=useState(null),[chatUser,setChatUser]=useState(null),[chatMessages,setChatMessages]=useState([]),[chatText,setChatText]=useState(''),[chatMedia,setChatMedia]=useState(null),[userSearch,setUserSearch]=useState(''),[userResults,setUserResults]=useState([]),[inbox,setInbox]=useState([]);
   const [commentsPost,setCommentsPost]=useState(null),[comments,setComments]=useState([]),[commentDraft,setCommentDraft]=useState(''),[showStickers,setShowStickers]=useState(false);
