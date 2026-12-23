@@ -1,0 +1,25 @@
+# NOVA SOCIAL
+
+A premium social platform built with React, Vite, Capacitor and Supabase.
+
+## Current experience
+
+- Home feed with photo posts, likes and comments.
+- Full-screen vertical Reels with scroll snapping, automatic playback and off-screen pause.
+- NOVA Camera Studio with an in-app preview, photo/video capture, camera switching and live visual filters.
+- Chat with private conversations, 24-hour text statuses, communities and group conversations.
+- Profile editing, biography and private-account preference.
+- Pearl-glass floating mobile navigation and responsive layouts.
+- NOVA AI remains marked as Coming Soon.
+
+## Android build
+
+The `Build NOVA SOCIAL Android APK` GitHub Actions workflow runs `npm run build`, packages the web app with Capacitor Android, and uploads `nova-social-debug-apk` as a workflow artifact.
+
+## Camera note
+
+NOVA Camera uses the browser camera stream API to render its own camera screen inside the app. It does not launch the phone's separate camera application. Camera access must be granted to NOVA on the device.
+
+## Backend
+
+Supabase provides authentication, profiles, posts, Reels, private messages, statuses, communities and group messages. Database tables use row-level security.
