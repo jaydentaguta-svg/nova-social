@@ -25,9 +25,23 @@ jobs:
       - run: npx cap add android
       - run: npx cap sync android
       - run: node scripts/ensure-android-permissions.mjs
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Configure persistent Android release signing
+        env:
+          NOVA_ANDROID_KEYSTORE_BASE64: ${{ secrets.NOVA_ANDROID_KEYSTORE_BASE64 }}
+          NOVA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.NOVA_ANDROID_KEYSTORE_PASSWORD }}
+          NOVA_ANDROID_KEY_ALIAS: ${{ secrets.NOVA_ANDROID_KEY_ALIAS }}
+          NOVA_ANDROID_KEY_PASSWORD: ${{ secrets.NOVA_ANDROID_KEY_PASSWORD }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          test -n "$NOVA_ANDROID_KEYSTORE_BASE64" || (echo "Missing NOVA_ANDROID_KEYSTORE_BASE64 GitHub secret" && exit 1)
+          test -n "$NOVA_ANDROID_KEYSTORE_PASSWORD" || (echo "Missing NOVA_ANDROID_KEYSTORE_PASSWORD GitHub secret" && exit 1)
+          test -n "$NOVA_ANDROID_KEY_ALIAS" || (echo "Missing NOVA_ANDROID_KEY_ALIAS GitHub secret" && exit 1)
+          test -n "$NOVA_ANDROID_KEY_PASSWORD" || (echo "Missing NOVA_ANDROID_KEY_PASSWORD GitHub secret" && exit 1)
+          printf '%s' "$NOVA_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/nova-release.keystore
+          node scripts/prepare-android-release.mjs
+      - run: cd android && chmod +x gradlew && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-social-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: nova-social-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
