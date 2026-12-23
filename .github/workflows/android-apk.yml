@@ -1,7 +1,7 @@
 name: Build NOVA SOCIAL Android APK
 on:
   push:
-    branches: [main, feature/nova-futuristic-social]
+    branches: [main, feature/nova-futuristic-social, release/nova-v1-hardening]
   workflow_dispatch:
 concurrency:
   group: nova-social-android-${{ github.ref }}
