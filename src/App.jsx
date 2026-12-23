@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 import {
   Heart, MessageCircle, Home, Compass, UserRound, LogOut, Send, Sparkles,
@@ -30,6 +31,8 @@ export default function App(){
   const [bioDraft,setBioDraft]=useState(''),[isPrivate,setIsPrivate]=useState(false),[scrolled,setScrolled]=useState(false);
   const [photoEdits,setPhotoEdits]=useState({brightness:100,contrast:100,saturation:100,rotation:0});
   const fileInput=useRef(null),chatFileInput=useRef(null),reelFileInput=useRef(null),cameraVideoRef=useRef(null),cameraStreamRef=useRef(null),mediaRecorderRef=useRef(null),recordedChunksRef=useRef([]),touchStartX=useRef(0);
+  const navigationHistory=useRef([]);
+  const setTab=(next)=>setTabState(current=>{const target=typeof next==='function'?next(current):next;if(target!==current){navigationHistory.current.push(current);if(navigationHistory.current.length>30)navigationHistory.current.shift()}return target});
 
   useEffect(()=>{
     supabase.auth.getSession().then(({data})=>{setSession(data.session);setAppLocked(!!data.session&&localStorage.getItem('nova_biometric_lock')==='enabled'&&Capacitor.isNativePlatform());setAuthReady(true)}).catch(()=>setAuthReady(true));
@@ -37,6 +40,22 @@ export default function App(){
     return()=>subscription.unsubscribe();
   },[]);
   useEffect(()=>{const timer=setTimeout(()=>setSplashVisible(false),1750);return()=>clearTimeout(timer)},[]);
+  useEffect(()=>{
+    if(!Capacitor.isNativePlatform())return;
+    let active=true,listener=null;
+    CapacitorApp.addListener('backButton',()=>{
+      if(tab!=='home'){
+        let previous=navigationHistory.current.pop();
+        while(previous===tab&&navigationHistory.current.length)previous=navigationHistory.current.pop();
+        setTabState(previous||'home');
+        return;
+      }
+      if(navigationHistory.current.length){setTabState(navigationHistory.current.pop()||'home');return;}
+      CapacitorApp.minimizeApp();
+    }).then(handle=>{if(active)listener=handle;else handle.remove()}).catch(()=>{});
+    return()=>{active=false;listener?.remove()};
+  },[tab]);
+
   useEffect(()=>{if(session&&Capacitor.isNativePlatform()){BiometricAuth.checkBiometry().then(result=>setBiometricAvailable(!!result.isAvailable)).catch(()=>setBiometricAvailable(false))}},[session]);
   useEffect(()=>{if(session){loadProfile();loadPosts();loadPeople();loadInbox()}else{setProfile(null);setPosts([]);setPeople([])}},[session]);
   useEffect(()=>{if(tab==='messages' && !chatUser)loadInbox()},[tab]);
