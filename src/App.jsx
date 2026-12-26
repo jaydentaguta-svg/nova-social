@@ -20,7 +20,7 @@ const errorText = e => e?.message || 'Something went wrong. Please try again.';
 
 export default function App(){
   const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[posts,setPosts]=useState([]),[people,setPeople]=useState([]);
-  const [authReady,setAuthReady]=useState(false),[splashVisible,setSplashVisible]=useState(true),[appLocked,setAppLocked]=useState(false),[biometricAvailable,setBiometricAvailable]=useState(false),[securityBusy,setSecurityBusy]=useState(false);
+  const [authReady,setAuthReady]=useState(false),[authNeedsConfirmation,setAuthNeedsConfirmation]=useState(false),[splashVisible,setSplashVisible]=useState(true),[appLocked,setAppLocked]=useState(false),[biometricAvailable,setBiometricAvailable]=useState(false),[securityBusy,setSecurityBusy]=useState(false);
   const [tab,setTabState]=useState('home'),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[username,setUsername]=useState(''),[fullName,setFullName]=useState('');
   const [draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[search,setSearch]=useState('');
   const [media,setMedia]=useState(null),[chatUser,setChatUser]=useState(null),[chatMessages,setChatMessages]=useState([]),[chatText,setChatText]=useState(''),[chatMedia,setChatMedia]=useState(null),[userSearch,setUserSearch]=useState(''),[userResults,setUserResults]=useState([]),[inbox,setInbox]=useState([]);
@@ -143,11 +143,29 @@ export default function App(){
   }
   async function unlockApp(){try{await BiometricAuth.authenticate({reason:'Unlock NOVA SOCIALS',allowDeviceCredential:true,androidTitle:'NOVA SOCIALS',androidSubtitle:'Confirm it is you'});setAppLocked(false)}catch(e){setNotice(e?.message||'Authentication was not completed.')}}
   async function authenticate(e){
-    e.preventDefault();setBusy(true);setNotice('');
-    let result;
-    if(authMode==='signup')result=await supabase.auth.signUp({email,password,options:{data:{username:username.toLowerCase().replace(/[^a-z0-9_]/g,''),full_name:fullName}}});
-    else result=await supabase.auth.signInWithPassword({email,password});
-    setBusy(false);setNotice(result.error?.message||(authMode==='signup'?'Account created. Check your email if confirmation is enabled.':'Welcome back.'));
+    e.preventDefault();setBusy(true);setNotice('');setAuthNeedsConfirmation(false);
+    try{
+      const redirectTo=window.location.origin;
+      const result=authMode==='signup'
+        ? await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:redirectTo,data:{username:username.toLowerCase().replace(/[^a-z0-9_]/g,''),full_name:fullName}}})
+        : await supabase.auth.signInWithPassword({email:email.trim(),password});
+      if(result.error)throw result.error;
+      if(authMode==='signup'&&result.data?.user&&!result.data?.session){
+        setAuthNeedsConfirmation(true);
+        setNotice('Account created. Check your inbox and spam folder for the NOVA confirmation email. You must confirm your email before signing in.');
+      }else setNotice(authMode==='signup'?'Your account is ready.':'Welcome back.');
+    }catch(error){setNotice(errorText(error));}
+    finally{setBusy(false);}
+  }
+  async function resendConfirmation(){
+    if(!email.trim()){setNotice('Enter your email address first.');return}
+    setBusy(true);setNotice('');
+    try{
+      const {error}=await supabase.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:window.location.origin}});
+      if(error)throw error;
+      setNotice('A new confirmation email has been requested. Check your inbox and spam folder.');
+    }catch(error){setNotice(errorText(error));}
+    finally{setBusy(false);}
   }
   async function chooseMedia(source='gallery',target='post'){if(source==='camera'){setCameraMode('photo');setCameraOpen(true);return}(target==='chat'?chatFileInput:fileInput).current?.click()}
   function captureCamera(){const video=cameraVideoRef.current;if(!video||!cameraStreamRef.current)return;if(cameraMode==='video'){if(recording){mediaRecorderRef.current?.stop();setRecording(false);return}const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';const recorder=new MediaRecorder(cameraStreamRef.current,{mimeType:mime});recordedChunksRef.current=[];recorder.ondataavailable=e=>{if(e.data.size)recordedChunksRef.current.push(e.data)};recorder.onstop=()=>{const blob=new Blob(recordedChunksRef.current,{type:'video/webm'});const preview=URL.createObjectURL(blob);setReelVideo({blob,name:'nova-reel.webm',preview,type:'video/webm'});setReelCaption('');setShowReelComposer(true);setCameraOpen(false);setTab('reels')};mediaRecorderRef.current=recorder;recorder.start();setRecording(true);return}const canvas=document.createElement('canvas');canvas.width=video.videoWidth||1080;canvas.height=video.videoHeight||1920;const ctx=canvas.getContext('2d');ctx.filter=cameraFilter;ctx.drawImage(video,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(!blob)return;const preview=URL.createObjectURL(blob);setMedia({blob,type:'image/jpeg',name:'nova-camera.jpg',preview});setCameraOpen(false);setTab('create')},'image/jpeg',.94)}
@@ -286,7 +304,7 @@ export default function App(){
 
   if(splashVisible||!authReady)return <main className="nova-splash"><div className="nova-splash-orbit orbit-a"/><div className="nova-splash-orbit orbit-b"/><div className="nova-splash-logo">N<span>.</span></div><div className="nova-splash-name">NOVA SOCIALS</div><div className="nova-splash-tagline">CONNECT · SHARE · DISCOVER</div><div className="nova-splash-loader"/></main>;
   if(session&&appLocked)return <main className="nova-lock-screen"><div className="nova-splash-logo">N<span>.</span></div><h1>Welcome back</h1><p>Your NOVA account is protected.</p><button className="primary" onClick={unlockApp}><ShieldCheck size={18}/> Unlock NOVA</button><button className="lock-signout" onClick={()=>supabase.auth.signOut()}>Sign out</button>{notice&&<p className="notice">{notice}</p>}</main>;
-  if(!session)return <main className="auth-shell"><div className="auth-glow"/><div className="auth-logo">N<span>.</span></div><div className="eyebrow"><Sparkles size={14}/> YOUR WORLD. YOUR PEOPLE.</div><h1>Life looks better<br/>when it's <span>shared.</span></h1><p className="muted intro">A place for your moments, your people and everything worth remembering.</p><form className="auth-card" onSubmit={authenticate}><div className="switch"><button type="button" className={authMode==='login'?'active':''} onClick={()=>setAuthMode('login')}>Sign in</button><button type="button" className={authMode==='signup'?'active':''} onClick={()=>setAuthMode('signup')}>Create account</button></div>{authMode==='signup'&&<><label>Full name<input required value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Your name"/></label><label>Username<input required value={username} onChange={e=>setUsername(e.target.value)} placeholder="yourhandle"/></label></>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="primary full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:authMode==='login'?'Sign in to NOVA':'Create my account'} <span>→</span></button>{notice&&<p className="notice">{notice}</p>}</form><p className="tiny muted">Made with purpose by Jayden Taguta.</p></main>;
+  if(!session)return <main className="auth-shell"><div className="auth-glow"/><div className="auth-logo">N<span>.</span></div><div className="eyebrow"><Sparkles size={14}/> YOUR WORLD. YOUR PEOPLE.</div><h1>Life looks better<br/>when it's <span>shared.</span></h1><p className="muted intro">A place for your moments, your people and everything worth remembering.</p><form className="auth-card" onSubmit={authenticate}><div className="switch"><button type="button" className={authMode==='login'?'active':''} onClick={()=>setAuthMode('login')}>Sign in</button><button type="button" className={authMode==='signup'?'active':''} onClick={()=>setAuthMode('signup')}>Create account</button></div>{authMode==='signup'&&<><label>Full name<input required value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Your name"/></label><label>Username<input required value={username} onChange={e=>setUsername(e.target.value)} placeholder="yourhandle"/></label></>}<label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input required minLength="6" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 6 characters"/></label><button className="primary full" disabled={busy}>{busy?<LoaderCircle className="spin"/>:authMode==='login'?'Sign in to NOVA':'Create my account'} <span>→</span></button>{notice&&<p className="notice">{notice}</p>}{authNeedsConfirmation&&<button type="button" className="primary full" disabled={busy} onClick={resendConfirmation}>Resend confirmation email</button>}</form><p className="tiny muted">Made with purpose by Jayden Taguta.</p></main>;
 
   const visiblePosts=posts.filter(p=>(p.content||'').toLowerCase().includes(search.toLowerCase())||(p.profiles?.username||'').toLowerCase().includes(search.toLowerCase()));
   const visibleReels=reels.filter(r=>r.reel_type===reelFilter&&!reelHiddenIds.includes(r.id));
