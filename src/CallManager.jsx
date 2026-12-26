@@ -158,7 +158,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       await waitForIceGathering(pc);
-      const { error } = await inviteRef.current.send({
+      const sent = await inviteRef.current.send({
         type: 'broadcast', event: 'call-invite',
         payload: {
           callId, callerId: session.user.id, targetId: user.id, mode,
@@ -168,7 +168,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
           sdp: pc.localDescription.toJSON()
         }
       });
-      if (error) throw error;
+      if (sent !== 'ok') throw new Error('Could not send the call invitation. Check your connection.');
       setStatus('Ringing…');
     } catch (error) {
       setStatus(error?.name === 'NotAllowedError' ? 'Camera or microphone permission was denied.' : (error?.message || 'Could not start the call.'));
@@ -189,10 +189,10 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
       for (const candidate of pendingIceRef.current.splice(0)) await pc.addIceCandidate(new RTCIceCandidate(candidate));
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-      const { error } = await callChannelRef.current.send({
+      const sent = await callChannelRef.current.send({
         type: 'broadcast', event: 'answer', payload: { sdp: pc.localDescription.toJSON() }
       });
-      if (error) throw error;
+      if (sent !== 'ok') throw new Error('Could not send the call answer. Check your connection.');
       setStatus('Connecting…');
     } catch (error) {
       setStatus(error?.name === 'NotAllowedError' ? 'Camera or microphone permission was denied.' : (error?.message || 'Could not accept the call.'));
