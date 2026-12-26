@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { Phone, PhoneOff, Video, VideoOff, Mic, MicOff, X, Volume2 } from 'lucide-react';
 
+const turnUrl = import.meta.env.VITE_TURN_URL;
 const iceServers = [
   { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' }
+  { urls: 'stun:stun1.l.google.com:19302' },
+  ...(turnUrl ? [{ urls: turnUrl, username: import.meta.env.VITE_TURN_USERNAME, credential: import.meta.env.VITE_TURN_CREDENTIAL }] : [])
 ];
 
 export default function CallManager({ session, profile, callTarget, onTargetHandled }) {
@@ -193,6 +195,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   }
 
   async function cleanup(notify = true) {
+    if (notify) setStatus('Call ended.');
     if (notify && callChannelRef.current) {
       try { await callChannelRef.current.send({ type: 'broadcast', event: 'hangup', payload: {} }); } catch {}
     }
