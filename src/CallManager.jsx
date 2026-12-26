@@ -14,6 +14,8 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   const [muted, setMuted] = useState(false);
   const [cameraOff, setCameraOff] = useState(false);
   const inviteRef = useRef(null);
+  const inviteReadyRef = useRef(Promise.resolve());
+  const activeRef = useRef(null);
   const callChannelRef = useRef(null);
   const peerRef = useRef(null);
   const localStreamRef = useRef(null);
@@ -24,22 +26,28 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   const pendingIceRef = useRef([]);
 
   useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  useEffect(() => {
     if (!session?.user?.id) return;
     let alive = true;
     const channel = supabase.channel('nova-invites-' + session.user.id, { config: { broadcast: { self: false } } });
     inviteRef.current = channel;
-    channel
+    inviteReadyRef.current = new Promise(resolve => {
+      channel
       .on('broadcast', { event: 'call-invite' }, ({ payload }) => {
         if (!alive || payload?.targetId !== session.user.id) return;
         setIncoming(payload);
       })
       .on('broadcast', { event: 'call-rejected' }, ({ payload }) => {
-        if (payload?.callId === active?.callId) {
+        if (payload?.callId === activeRef.current?.callId) {
           setStatus('The other person declined the call.');
           cleanup(false);
         }
       })
-      .subscribe();
+      .subscribe(state => { if (state === 'SUBSCRIBED') resolve(); });
+    });
     return () => {
       alive = false;
       supabase.removeChannel(channel);
@@ -127,6 +135,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
     setActive({ callId, mode, peer: user, direction: 'outgoing' });
     setStatus('Calling…');
     try {
+      await inviteReadyRef.current;
       const channel = await openCallChannel(callId);
       const pc = await createPeer(mode);
       const offer = await pc.createOffer();
