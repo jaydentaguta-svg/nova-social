@@ -17,6 +17,7 @@ const STICKERS = ['❤️','😂','🔥','😍','🥹','👏','✨','🙌','💯
 const initials = (s='N') => String(s || 'N').trim().slice(0,1).toUpperCase();
 const dateLabel = value => new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const errorText = e => e?.message || 'Something went wrong. Please try again.';
+const AUTH_REDIRECT_URL = 'https://jaydentaguta-svg.github.io/nova-social/';
 
 export default function App(){
   const [session,setSession]=useState(null),[profile,setProfile]=useState(null),[posts,setPosts]=useState([]),[people,setPeople]=useState([]);
@@ -145,7 +146,7 @@ export default function App(){
   async function authenticate(e){
     e.preventDefault();setBusy(true);setNotice('');setAuthNeedsConfirmation(false);
     try{
-      const redirectTo=window.location.origin;
+      const redirectTo=AUTH_REDIRECT_URL;
       const result=authMode==='signup'
         ? await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:redirectTo,data:{username:username.toLowerCase().replace(/[^a-z0-9_]/g,''),full_name:fullName}}})
         : await supabase.auth.signInWithPassword({email:email.trim(),password});
@@ -161,7 +162,7 @@ export default function App(){
     if(!email.trim()){setNotice('Enter your email address first.');return}
     setBusy(true);setNotice('');
     try{
-      const {error}=await supabase.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:window.location.origin}});
+      const {error}=await supabase.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:AUTH_REDIRECT_URL}});
       if(error)throw error;
       setNotice('A new confirmation email has been requested. Check your inbox and spam folder.');
     }catch(error){setNotice(errorText(error));}
