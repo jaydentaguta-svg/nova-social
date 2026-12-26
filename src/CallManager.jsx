@@ -9,6 +9,21 @@ const iceServers = [
   ...(turnUrl ? [{ urls: turnUrl, username: import.meta.env.VITE_TURN_USERNAME, credential: import.meta.env.VITE_TURN_CREDENTIAL }] : [])
 ];
 
+function waitForIceGathering(peer) {
+  if (peer.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise(resolve => {
+    const finish = () => {
+      if (peer.iceGatheringState === 'complete') {
+        clearTimeout(timer);
+        peer.removeEventListener('icegatheringstatechange', finish);
+        resolve();
+      }
+    };
+    const timer = setTimeout(() => { peer.removeEventListener('icegatheringstatechange', finish); resolve(); }, 7000);
+    peer.addEventListener('icegatheringstatechange', finish);
+  });
+}
+
 export default function CallManager({ session, profile, callTarget, onTargetHandled }) {
   const [incoming, setIncoming] = useState(null);
   const [active, setActive] = useState(null);
@@ -142,6 +157,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
       const pc = await createPeer(mode);
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
+      await waitForIceGathering(pc);
       const { error } = await inviteRef.current.send({
         type: 'broadcast', event: 'call-invite',
         payload: {
