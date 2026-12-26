@@ -132,7 +132,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   async function sendSignal(event, payload) {
     const channel = peerChannelRef.current;
     if (!channel) throw new Error('Call signalling is not ready.');
-    const result = await channel.send({ type: 'broadcast', event, payload });
+    const result = await channel.send({ type: 'broadcast', event, payload: { ...payload, fromId: session.user.id, targetId: activeRef.current?.peer?.id } });
     if (result !== 'ok') throw new Error('Could not send call signal. Check your internet connection.');
   }
 
@@ -235,7 +235,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
       config: { private: true, broadcast: { self: false } }
     });
     try {
-      const result = await channel.send({ type: 'broadcast', event, payload });
+      const result = await channel.send({ type: 'broadcast', event, payload: { ...payload, fromId: session.user.id, targetId: userId } });
       if (result !== 'ok') throw new Error('Could not send call signal.');
     } finally {
       await supabase.removeChannel(channel);
