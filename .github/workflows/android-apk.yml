@@ -24,6 +24,19 @@ jobs:
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nova-social-debug-keystore-v1
+      - name: Create signing key and increment Android version
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname \"CN=Android Debug,O=Android,C=US\"
+          fi
+          sed -i -E \"s/versionCode [0-9]+/versionCode $((1000 + GITHUB_RUN_NUMBER))/\" android/app/build.gradle
+          sed -i -E \"s/versionName ['\\\"][^'\\\"]+['\\\"]/versionName \\\"1.${GITHUB_RUN_NUMBER}\\\"/\" android/app/build.gradle
       - run: node scripts/ensure-android-permissions.mjs
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
