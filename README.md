@@ -7,10 +7,16 @@ A premium social platform built with React, Vite, Capacitor and Supabase.
 - Home feed with photo posts, likes and comments.
 - Full-screen vertical Reels with scroll snapping, automatic playback and off-screen pause.
 - NOVA Camera Studio with an in-app preview, photo/video capture, camera switching and live visual filters.
-- Chat with private conversations, 24-hour text statuses, communities and group conversations.
+- Chat with private real-time conversations, photo/video attachments, 24-hour text statuses, communities and group conversations.
+- One-to-one WebRTC voice and video calls with incoming-call prompts, accept/decline, mute, camera toggle and hang-up.
+- Realtime feed and Reels refreshes when new posts or videos are published.
 - Profile editing, biography and private-account preference.
 - Pearl-glass floating mobile navigation and responsive layouts.
 - NOVA AI remains marked as Coming Soon.
+
+## Calling and network configuration
+
+NOVA uses WebRTC peer-to-peer calling with public STUN discovery. For dependable calls across mobile carriers, restrictive Wi-Fi and symmetric NAT, configure a TURN relay in the build environment using `VITE_TURN_URL`, `VITE_TURN_USERNAME`, and `VITE_TURN_CREDENTIAL`. Without TURN, some network combinations may fail to connect even when signalling works. Never commit private TURN credentials to the repository.
 
 ## Android build
 
