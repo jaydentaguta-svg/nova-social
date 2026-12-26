@@ -19,7 +19,10 @@ function waitForIceGathering(peer) {
         resolve();
       }
     };
-    const timer = setTimeout(() => { peer.removeEventListener('icegatheringstatechange', finish); resolve(); }, 7000);
+    const timer = setTimeout(() => {
+      peer.removeEventListener('icegatheringstatechange', finish);
+      resolve();
+    }, 7000);
     peer.addEventListener('icegatheringstatechange', finish);
   });
 }
@@ -33,7 +36,8 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   const inviteRef = useRef(null);
   const inviteReadyRef = useRef(Promise.resolve());
   const activeRef = useRef(null);
-  const callChannelRef = useRef(null);
+  const incomingRef = useRef(null);
+  const peerChannelRef = useRef(null);
   const peerRef = useRef(null);
   const localStreamRef = useRef(null);
   const remoteStreamRef = useRef(null);
@@ -42,32 +46,71 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   const remoteAudioRef = useRef(null);
   const pendingIceRef = useRef([]);
 
-  useEffect(() => {
-    activeRef.current = active;
-  }, [active]);
+  useEffect(() => { activeRef.current = active; }, [active]);
+  useEffect(() => { incomingRef.current = incoming; }, [incoming]);
 
   useEffect(() => {
     if (!session?.user?.id) return;
     let alive = true;
-    const channel = supabase.channel('nova-invites-' + session.user.id, { config: { broadcast: { self: false } } });
-    inviteRef.current = channel;
-    inviteReadyRef.current = new Promise(resolve => {
-      channel
-      .on('broadcast', { event: 'call-invite' }, ({ payload }) => {
-        if (!alive || payload?.targetId !== session.user.id) return;
-        setIncoming(payload);
-      })
-      .on('broadcast', { event: 'call-rejected' }, ({ payload }) => {
-        if (payload?.callId === activeRef.current?.callId) {
-          setStatus('The other person declined the call.');
-          cleanup(false);
-        }
-      })
-      .subscribe(state => { if (state === 'SUBSCRIBED') resolve(); });
-    });
+    let channel = null;
+    const setup = async () => {
+      try {
+        await supabase.realtime.setAuth();
+        if (!alive) return;
+        channel = supabase.channel('nova-invites-' + session.user.id, {
+          config: { private: true, broadcast: { self: false } }
+        });
+        inviteRef.current = channel;
+        inviteReadyRef.current = new Promise((resolve, reject) => {
+          channel
+            .on('broadcast', { event: 'call-invite' }, ({ payload }) => {
+              if (!alive || payload?.targetId !== session.user.id) return;
+              incomingRef.current = payload;
+              setIncoming(payload);
+            })
+            .on('broadcast', { event: 'call-answer' }, async ({ payload }) => {
+              if (!alive || payload?.callId !== activeRef.current?.callId || !peerRef.current || !payload?.sdp) return;
+              try {
+                await peerRef.current.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+                for (const candidate of pendingIceRef.current.splice(0)) await peerRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+                setStatus('Connected');
+              } catch (error) { setStatus(error?.message || 'Could not connect the call.'); }
+            })
+            .on('broadcast', { event: 'ice-candidate' }, async ({ payload }) => {
+              if (!alive || !payload?.candidate) return;
+              const matchesActive = payload.callId && payload.callId === activeRef.current?.callId;
+              const matchesIncoming = payload.callId && payload.callId === incomingRef.current?.callId;
+              if (!matchesActive && !matchesIncoming) return;
+              if (peerRef.current?.remoteDescription) {
+                try { await peerRef.current.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
+              } else pendingIceRef.current.push(payload.candidate);
+            })
+            .on('broadcast', { event: 'call-hangup' }, ({ payload }) => {
+              if (payload?.callId && payload.callId === activeRef.current?.callId) {
+                setStatus('Call ended.');
+                cleanup(false);
+              }
+            })
+            .on('broadcast', { event: 'call-rejected' }, ({ payload }) => {
+              if (payload?.callId && payload.callId === activeRef.current?.callId) {
+                setStatus('The other person declined the call.');
+                cleanup(false);
+              }
+            })
+            .subscribe(state => {
+              if (state === 'SUBSCRIBED') resolve();
+              if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') reject(new Error('Could not connect to NOVA call signalling.'));
+            });
+        });
+        await inviteReadyRef.current;
+      } catch (error) {
+        if (alive) setStatus(error?.message || 'Could not connect to call notifications.');
+      }
+    };
+    setup();
     return () => {
       alive = false;
-      supabase.removeChannel(channel);
+      if (channel) supabase.removeChannel(channel);
       inviteRef.current = null;
       cleanup(false);
     };
@@ -85,44 +128,20 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
     onTargetHandled?.();
   }, [callTarget, session?.user?.id]);
 
-  async function openCallChannel(callId) {
-    const channel = supabase.channel('nova-call-' + callId, { config: { broadcast: { self: false } } });
-    channel
-      .on('broadcast', { event: 'answer' }, async ({ payload }) => {
-        if (peerRef.current && payload?.sdp) {
-          await peerRef.current.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          for (const candidate of pendingIceRef.current.splice(0)) await peerRef.current.addIceCandidate(new RTCIceCandidate(candidate));
-          setStatus('Connected');
-        }
-      })
-      .on('broadcast', { event: 'ice-candidate' }, async ({ payload }) => {
-        if (!payload?.candidate || !peerRef.current) return;
-        if (peerRef.current.remoteDescription) {
-          try { await peerRef.current.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
-        } else pendingIceRef.current.push(payload.candidate);
-      })
-      .on('broadcast', { event: 'hangup' }, () => {
-        setStatus('Call ended.');
-        cleanup(false);
-      });
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Call connection timed out. Check your internet connection.')), 12000);
-      channel.subscribe(state => {
-        if (state === 'SUBSCRIBED') { clearTimeout(timer); resolve(); }
-        if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') { clearTimeout(timer); reject(new Error('Could not connect to NOVA call signalling.')); }
-      });
-    });
-    callChannelRef.current = channel;
-    return channel;
+  async function sendSignal(event, payload) {
+    const channel = peerChannelRef.current;
+    if (!channel) throw new Error('Call signalling is not ready.');
+    const result = await channel.send({ type: 'broadcast', event, payload });
+    if (result !== 'ok') throw new Error('Could not send call signal. Check your internet connection.');
   }
 
-  async function createPeer(mode) {
+  async function createPeer(mode, callId) {
     const pc = new RTCPeerConnection({ iceServers });
     peerRef.current = pc;
     pc.onicecandidate = event => {
-      if (event.candidate) callChannelRef.current?.send({
-        type: 'broadcast', event: 'ice-candidate', payload: { candidate: event.candidate.toJSON() }
-      });
+      if (event.candidate) {
+        sendSignal('ice-candidate', { callId, candidate: event.candidate.toJSON() }).catch(() => {});
+      }
     };
     pc.ontrack = event => {
       remoteStreamRef.current = event.streams?.[0] || new MediaStream([event.track]);
@@ -149,26 +168,27 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
       return;
     }
     const callId = crypto.randomUUID();
-    setActive({ callId, mode, peer: user, direction: 'outgoing' });
-    setStatus('Calling…');
+    const activeCall = { callId, mode, peer: user, direction: 'outgoing' };
+    activeRef.current = activeCall;
+    setActive(activeCall);
+    setStatus('Preparing call…');
+    pendingIceRef.current = [];
     try {
       await inviteReadyRef.current;
-      const channel = await openCallChannel(callId);
-      const pc = await createPeer(mode);
+      peerChannelRef.current = supabase.channel('nova-invites-' + user.id, {
+        config: { private: true, broadcast: { self: false } }
+      });
+      const pc = await createPeer(mode, callId);
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       await waitForIceGathering(pc);
-      const sent = await inviteRef.current.send({
-        type: 'broadcast', event: 'call-invite',
-        payload: {
-          callId, callerId: session.user.id, targetId: user.id, mode,
-          callerName: profile?.full_name || profile?.username || 'NOVA member',
-          callerUsername: profile?.username || 'member',
-          callerAvatar: profile?.avatar_url || null,
-          sdp: pc.localDescription.toJSON()
-        }
+      await sendSignal('call-invite', {
+        callId, callerId: session.user.id, targetId: user.id, mode,
+        callerName: profile?.full_name || profile?.username || 'NOVA member',
+        callerUsername: profile?.username || 'member',
+        callerAvatar: profile?.avatar_url || null,
+        sdp: pc.localDescription.toJSON()
       });
-      if (sent !== 'ok') throw new Error('Could not send the call invitation. Check your connection.');
       setStatus('Ringing…');
     } catch (error) {
       setStatus(error?.name === 'NotAllowedError' ? 'Camera or microphone permission was denied.' : (error?.message || 'Could not start the call.'));
@@ -177,43 +197,63 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
   }
 
   async function acceptCall() {
-    if (!incoming) return;
-    const invite = incoming;
+    const invite = incomingRef.current || incoming;
+    if (!invite) return;
+    incomingRef.current = null;
     setIncoming(null);
-    setActive({ callId: invite.callId, mode: invite.mode, peer: { id: invite.callerId, full_name: invite.callerName, username: invite.callerUsername, avatar_url: invite.callerAvatar }, direction: 'incoming' });
+    const activeCall = {
+      callId: invite.callId, mode: invite.mode,
+      peer: { id: invite.callerId, full_name: invite.callerName, username: invite.callerUsername, avatar_url: invite.callerAvatar },
+      direction: 'incoming'
+    };
+    activeRef.current = activeCall;
+    setActive(activeCall);
     setStatus('Joining call…');
+    pendingIceRef.current = [];
     try {
-      await openCallChannel(invite.callId);
-      const pc = await createPeer(invite.mode);
+      await inviteReadyRef.current;
+      peerChannelRef.current = supabase.channel('nova-invites-' + invite.callerId, {
+        config: { private: true, broadcast: { self: false } }
+      });
+      const pc = await createPeer(invite.mode, invite.callId);
       await pc.setRemoteDescription(new RTCSessionDescription(invite.sdp));
       for (const candidate of pendingIceRef.current.splice(0)) await pc.addIceCandidate(new RTCIceCandidate(candidate));
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-      const sent = await callChannelRef.current.send({
-        type: 'broadcast', event: 'answer', payload: { sdp: pc.localDescription.toJSON() }
-      });
-      if (sent !== 'ok') throw new Error('Could not send the call answer. Check your connection.');
+      await waitForIceGathering(pc);
+      await sendSignal('call-answer', { callId: invite.callId, sdp: pc.localDescription.toJSON() });
       setStatus('Connecting…');
     } catch (error) {
       setStatus(error?.name === 'NotAllowedError' ? 'Camera or microphone permission was denied.' : (error?.message || 'Could not accept the call.'));
-      cleanup(true);
+      cleanup(false);
+    }
+  }
+
+  async function sendToUser(userId, event, payload) {
+    const channel = supabase.channel('nova-invites-' + userId, {
+      config: { private: true, broadcast: { self: false } }
+    });
+    try {
+      const result = await channel.send({ type: 'broadcast', event, payload });
+      if (result !== 'ok') throw new Error('Could not send call signal.');
+    } finally {
+      await supabase.removeChannel(channel);
     }
   }
 
   async function declineCall() {
-    if (!incoming) return;
-    const invite = incoming;
-    const channel = supabase.channel('nova-invites-' + invite.callerId, { config: { broadcast: { self: false } } });
-    await new Promise(resolve => channel.subscribe(state => { if (state === 'SUBSCRIBED') resolve(); }));
-    await channel.send({ type: 'broadcast', event: 'call-rejected', payload: { callId: invite.callId } });
-    await supabase.removeChannel(channel);
+    const invite = incomingRef.current || incoming;
+    if (!invite) return;
+    try { await sendToUser(invite.callerId, 'call-rejected', { callId: invite.callId }); }
+    catch (error) { setStatus(error?.message || 'Could not decline the call.'); }
+    incomingRef.current = null;
     setIncoming(null);
   }
 
   async function cleanup(notify = true) {
-    if (notify) setStatus('Call ended.');
-    if (notify && callChannelRef.current) {
-      try { await callChannelRef.current.send({ type: 'broadcast', event: 'hangup', payload: {} }); } catch {}
+    const current = activeRef.current;
+    if (notify && current && peerChannelRef.current) {
+      try { await sendSignal('call-hangup', { callId: current.callId }); } catch {}
     }
     peerRef.current?.close();
     peerRef.current = null;
@@ -221,11 +261,13 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
     localStreamRef.current = null;
     remoteStreamRef.current = null;
     pendingIceRef.current = [];
-    if (callChannelRef.current) await supabase.removeChannel(callChannelRef.current);
-    callChannelRef.current = null;
+    if (peerChannelRef.current) await supabase.removeChannel(peerChannelRef.current);
+    peerChannelRef.current = null;
+    activeRef.current = null;
     setActive(null);
     setMuted(false);
     setCameraOff(false);
+    if (notify) setStatus('Call ended.');
   }
 
   function toggleMute() {
