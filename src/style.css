@@ -543,3 +543,31 @@ body{background:var(--nova-ig-bg)}
 .instagram-profile .instagram-gallery{border-top:1px solid rgba(255,255,255,.08)}
 @media(max-width:650px){.mobile-nav{width:calc(100vw - 28px)!important;max-width:540px!important;justify-content:space-between!important;padding:8px 10px!important}.mobile-nav button{max-width:46px!important;height:43px!important}.instagram-profile{margin:-5px -12px 0!important;width:calc(100% + 24px)!important}.instagram-profile .profile-details{padding:12px 16px 0!important}.instagram-profile .profile-topline{grid-template-columns:100px 1fr!important;gap:12px!important}.profile-photo-control,.profile-photo-control>.avatar,.profile-photo-control>img{width:94px;height:94px}}
 @media(prefers-reduced-motion:reduce){.mobile-nav button.selected:before{animation:none!important}}
+
+
+/* NOVA real-time voice and video calls */
+.nova-call-layer{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(3,4,5,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nova-incoming-call{width:min(420px,100%);padding:34px 26px;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:linear-gradient(145deg,#171717,#090909);box-shadow:0 28px 100px rgba(0,0,0,.6);text-align:center;color:#fff}
+.nova-call-avatar{width:92px;height:92px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#f8a13b,#9c4b0a);font-size:36px;font-weight:800;color:#fff}
+.nova-call-avatar img{width:100%;height:100%;object-fit:cover}
+.nova-incoming-call .eyebrow,.nova-active-call .eyebrow{color:#f3a044;font-size:10px;letter-spacing:.2em;font-weight:800}
+.nova-incoming-call h2{font-size:25px;margin:10px 0 4px}
+.nova-incoming-call p{color:#aaa;margin:0}
+.nova-call-actions{display:flex;justify-content:center;gap:18px;margin-top:30px}
+.nova-call-actions button{display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:13px 20px;font-weight:750;color:#fff}
+.nova-call-decline{background:#b92f37}.nova-call-accept{background:#218b58}
+.nova-active-call{position:relative;width:min(520px,100%);height:min(820px,92dvh);overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:26px;background:#050505;color:#fff;box-shadow:0 28px 100px rgba(0,0,0,.65)}
+.nova-active-call header{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 18px 30px;background:linear-gradient(#000b,transparent)}
+.nova-active-call header div{display:grid;gap:4px}.nova-active-call header b{font-size:17px}.nova-active-call header small{color:#ddd;font-size:12px}
+.nova-active-call header button{width:38px;height:38px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff16;color:white}
+.nova-remote-video{width:100%;height:100%;object-fit:cover;background:#111}
+.nova-local-video{position:absolute;right:16px;bottom:104px;width:112px;height:156px;object-fit:cover;border:1px solid #ffffff70;border-radius:15px;background:#222;box-shadow:0 6px 22px #0008}
+.nova-active-call footer{position:absolute;z-index:4;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:18px;padding:26px 18px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c)}
+.nova-active-call footer button{width:54px;height:54px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:50%;background:#ffffff22;color:#fff}
+.nova-active-call footer button.control-off{background:#a34a20}.nova-active-call footer button.end-call{background:#c72d37;border:0}
+.nova-active-call.audio-only{height:min(560px,78dvh);background:radial-gradient(ellipse at 50% 35%,#42250f,#111 65%,#050505)}
+.nova-audio-avatar{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;color:#fff}
+.nova-audio-avatar svg{width:100px;height:100px;padding:30px;border-radius:50%;background:#f29b3522;color:#f4a13e}
+.nova-audio-avatar b{font-size:22px}.nova-audio-avatar span{color:#bbb;font-size:13px}
+.nova-call-toast{position:fixed;z-index:10001;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:13px 18px;border:1px solid #ffffff24;border-radius:14px;background:#171717;color:#fff;box-shadow:0 12px 40px #0008}
+@media(max-width:600px){.nova-call-layer{padding:0}.nova-active-call{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}.nova-incoming-call{width:calc(100% - 32px)}.nova-local-video{width:94px;height:132px;bottom:112px}}
