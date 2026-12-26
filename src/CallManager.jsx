@@ -53,6 +53,8 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
     if (!session?.user?.id) return;
     let alive = true;
     let channel = null;
+    let resolveReady, rejectReady;
+    inviteReadyRef.current = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
     const setup = async () => {
       try {
         await supabase.realtime.setAuth();
@@ -61,8 +63,7 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
           config: { private: true, broadcast: { self: false } }
         });
         inviteRef.current = channel;
-        inviteReadyRef.current = new Promise((resolve, reject) => {
-          channel
+        channel
             .on('broadcast', { event: 'call-invite' }, ({ payload }) => {
               if (!alive || payload?.targetId !== session.user.id) return;
               incomingRef.current = payload;
@@ -98,12 +99,12 @@ export default function CallManager({ session, profile, callTarget, onTargetHand
               }
             })
             .subscribe(state => {
-              if (state === 'SUBSCRIBED') resolve();
-              if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') reject(new Error('Could not connect to NOVA call signalling.'));
+              if (state === 'SUBSCRIBED') resolveReady();
+              if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') rejectReady(new Error('Could not connect to NOVA call signalling.'));
             });
-        });
         await inviteReadyRef.current;
       } catch (error) {
+        rejectReady?.(error);
         if (alive) setStatus(error?.message || 'Could not connect to call notifications.');
       }
     };
